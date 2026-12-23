@@ -19,8 +19,10 @@ try {
     } else {
         module.exports.admins = []
     }
-    if (process.env.NR_MODERATORS) {
-        module.exports.moderators = process.env.NR_MODS.split(',').map(t => t.trim())
+    // NR_MODS is the name previously read by this code
+    const moderators = process.env.NR_MODS || process.env.NR_MODERATORS
+    if (moderators) {
+        module.exports.moderators = moderators.split(',').map(t => t.trim())
     } else {
         module.exports.moderators = []
     }
@@ -38,3 +40,6 @@ try {
     module.exports.aws.secretAccessKey = process.env.NR_AWS_SECRET_ACCESS_KEY || module.exports.aws.secretAccessKey
     module.exports.aws.region = process.env.NR_AWS_REGION || module.exports.aws.region
 }
+
+// settings.js may have been created before this option existed
+module.exports.moderators = module.exports.moderators || []

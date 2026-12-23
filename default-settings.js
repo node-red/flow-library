@@ -16,6 +16,7 @@ var settings = {
         secret: 'giraffe'
     },
     admins: ["knolleary","dceejay"],
+    moderators: [],
     mastodon: {
         url: '',
         token: ''

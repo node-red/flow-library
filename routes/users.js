@@ -109,7 +109,12 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
             Authorization: 'Bearer ' + token
         }
     }
+    const onError = function (e) {
+        console.log('problem with request: ' + e.message)
+        res.status(400).end()
+    }
     const request = https.request(options, function (response) {
+        response.on('error', onError)
         response.setEncoding('utf8')
         let data = ''
         response.on('data', function (chunk) {
@@ -117,9 +122,14 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
         })
         response.on('end', function () {
             if (/^application\/json/.test(response.headers['content-type'])) {
-                data = JSON.parse(data)
+                try {
+                    data = JSON.parse(data)
+                } catch (err) {
+                    console.log('Invalid response from npm: ' + err)
+                    data = null
+                }
             }
-            if (response.statusCode !== 200) {
+            if (response.statusCode !== 200 || !data?.username) {
                 res.writeHead(303, {
                     Location: '/settings#npm-verify=fail'
                 })
@@ -142,10 +152,7 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
             })
         })
     })
-    request.on('error', function (e) {
-        console.log('problem with request: ' + e.message)
-        res.status(400).end()
-    })
+    request.on('error', onError)
     request.end()
 })
 

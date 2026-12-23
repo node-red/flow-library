@@ -10,9 +10,9 @@
         "docker": "docker-compose -f docker-compose.yml up --build"
     },
     "dependencies": {
+        "@aws-sdk/client-s3": "3.1197.0",
         "acorn": "8.19.2",
         "acorn-walk": "8.3.5",
-        "aws-sdk": "2.1693.0",
         "body-parser": "1.20.9",
         "connect-mongo": "6.0.0",
         "cookie-parser": "1.4.7",

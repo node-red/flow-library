@@ -4,6 +4,7 @@ const OAuth2 = require('oauth').OAuth2
 const settings = require('../config')
 const github = require('../lib/github')
 const users = require('../lib/users')
+const appUtils = require('../lib/utils')
 
 const oauth = new OAuth2(settings.github.clientId, settings.github.secret, 'https://github.com/', 'login/oauth/authorize', 'login/oauth/access_token')
 
@@ -12,7 +13,7 @@ const app = express()
 function login (req, res) {
     if (!req.session.accessToken) {
         if (req.query.return) {
-            req.session.returnPath = req.query.return
+            req.session.returnPath = appUtils.getLocalPath(req.query.return)
         } else {
             delete req.session.returnPath
         }
@@ -25,7 +26,7 @@ function login (req, res) {
         res.end()
     } else {
         res.writeHead(302, {
-            Location: req.query.return || '/'
+            Location: appUtils.getLocalPath(req.query.return)
         })
         res.end()
     }
@@ -64,7 +65,7 @@ function loginCallback (req, res) {
                 name: user.name
             }
             res.writeHead(303, {
-                Location: req.session.returnPath || '/'
+                Location: appUtils.getLocalPath(req.session.returnPath)
             })
             res.end()
         } catch (err) {

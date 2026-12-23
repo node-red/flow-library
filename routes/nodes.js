@@ -376,12 +376,13 @@ app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.requireRol
         return
     }
     try {
-        await npmNodes.remove(id)
+        await npmModules.removeModule(id)
         res.writeHead(303, {
             Location: '/'
         })
         res.end()
     } catch (err) {
+        console.log('error removing node:', id, err)
         res.status(400).send()
     }
 }))

@@ -3,9 +3,10 @@ const mustache = require('mustache')
 
 const events = require('../lib/events')
 const templates = require('../lib/templates')
+const appUtils = require('../lib/utils')
 
 const app = express()
-app.get('/admin/log', async function (req, res) {
+app.get('/admin/log', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     try {
@@ -17,6 +18,6 @@ app.get('/admin/log', async function (req, res) {
         context.events = []
         res.send(mustache.render(templates.events, context, templates.partials))
     }
-})
+}))
 
 module.exports = app

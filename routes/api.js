@@ -1,6 +1,7 @@
 const express = require('express')
 
 const npmNodes = require('../lib/nodes')
+const appUtils = require('../lib/utils')
 const view = require('../lib/view')
 
 const app = express()
@@ -8,12 +9,19 @@ const app = express()
 /**
  * get flows and nodes that match query params
  */
-app.get('/api/v1/search', async function (req, res) {
-    const result = await view.getForQuery(req.query)
-    res.json(result)
-})
+app.get('/api/v1/search', appUtils.asyncHandler(async function (req, res) {
+    try {
+        const result = await view.getForQuery(req.query)
+        res.json(result)
+    } catch (err) {
+        if (err.code !== 404) {
+            throw err
+        }
+        res.status(404).json({ error: 'Not found' })
+    }
+}))
 
-app.get('/api/types/:type', async function (req, res) {
+app.get('/api/types/:type', appUtils.asyncHandler(async function (req, res) {
     try {
         const typeMap = await npmNodes.findTypes([req.params.type])
         res.json(typeMap[req.params.type] || (npmNodes.CORE_NODES[req.params.type] ? ['@node-red/nodes'] : []))
@@ -21,8 +29,8 @@ app.get('/api/types/:type', async function (req, res) {
         console.log(err)
         res.send(400)
     }
-})
-app.post('/api/types', async function (req, res) {
+}))
+app.post('/api/types', appUtils.asyncHandler(async function (req, res) {
     const typeList = req.body.types || []
 
     const result = {}
@@ -40,7 +48,7 @@ app.post('/api/types', async function (req, res) {
         })
         res.json(result)
     } else {
-        res.end(400)
+        res.sendStatus(400)
     }
-})
+}))
 module.exports = app

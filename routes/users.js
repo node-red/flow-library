@@ -10,7 +10,7 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.get('/user/:username', async function (req, res) {
+app.get('/user/:username', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     context.username = req.params.username
@@ -29,9 +29,9 @@ app.get('/user/:username', async function (req, res) {
         }
     }
     res.send(mustache.render(templates.user, context, templates.partials))
-})
+}))
 
-app.get('/settings', appUtils.csrfProtection(), async function (req, res) {
+app.get('/settings', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.writeHead(302, {
             Location: '/'
@@ -50,9 +50,9 @@ app.get('/settings', appUtils.csrfProtection(), async function (req, res) {
         context.err = err
         res.send(mustache.render(templates.userSettings, context, templates.partials))
     }
-})
+}))
 
-app.post('/settings/github-refresh', appUtils.csrfProtection(), async function (req, res) {
+app.post('/settings/github-refresh', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -71,8 +71,8 @@ app.post('/settings/github-refresh', appUtils.csrfProtection(), async function (
         })
         res.end()
     }
-})
-app.post('/settings/npm-remove', appUtils.csrfProtection(), async function (req, res) {
+}))
+app.post('/settings/npm-remove', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -91,7 +91,7 @@ app.post('/settings/npm-remove', appUtils.csrfProtection(), async function (req,
         console.log('Error updating user: ' + err)
         res.status(400).end()
     }
-})
+}))
 
 app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) {
     if (!req.session.accessToken) {

@@ -68,8 +68,13 @@ const limiter = rateLimit({
         app.use(require('./routes/categories'))
         app.use(function (err, req, res, next) {
             if (err.code !== 'EBADCSRFTOKEN') {
-                console.log('here', err)
-                return next(err)
+                console.log(`Error: ${req.method} ${req.url} ${req.ip}`, err)
+                if (res.headersSent) {
+                    return next(err)
+                }
+                const status = err.status >= 400 && err.status < 500 ? err.status : 500
+                res.status(status).send(status === 500 ? 'Internal server error' : 'Invalid request')
+                return
             }
             // handle CSRF token errors here
             res.status(403)

@@ -21,7 +21,7 @@ const app = express()
 
 const iconCache = {}
 
-app.get('/nodes', async function (req, res) {
+app.get('/nodes', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     try {
@@ -34,14 +34,14 @@ app.get('/nodes', async function (req, res) {
         }
         res.status(404).send(mustache.render(templates['404'], context, templates.partials))
     }
-})
+}))
 
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtection(), function (req, res) {
-    getNode(req.params.id, req.params.scope, null, req, res)
-})
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/in/:collection', appUtils.csrfProtection(), function (req, res) {
-    getNode(req.params.id, req.params.scope, req.params.collection, req, res)
-})
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtection(), appUtils.asyncHandler(function (req, res) {
+    return getNode(req.params.id, req.params.scope, null, req, res)
+}))
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/in/:collection', appUtils.csrfProtection(), appUtils.asyncHandler(function (req, res) {
+    return getNode(req.params.id, req.params.scope, req.params.collection, req, res)
+}))
 
 async function getNode (id, scope, collection, req, res) {
     if (scope) {
@@ -270,7 +270,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/report', appUtils.csrfP
     res.end()
 })
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.csrfProtection(), async function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     let ccCookie
     try {
@@ -307,9 +307,9 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.csrfPro
         })
         res.end()
     }
-})
+}))
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/category', appUtils.csrfProtection(), async function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/category', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -330,9 +330,9 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/category', appUtils.csr
         Location: '/node/' + id
     })
     res.end()
-})
+}))
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.csrfProtection(), async function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -356,7 +356,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.cs
         Location: '/node/' + id
     })
     res.end()
-})
+}))
 
 app.get('/add/node', appUtils.csrfProtection(), function (req, res) {
     const context = {}
@@ -365,7 +365,7 @@ app.get('/add/node', appUtils.csrfProtection(), function (req, res) {
     res.send(mustache.render(templates.addNode, context, templates.partials))
 })
 
-app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtection(), appUtils.requireRole('admin'), async function (req, res) {
+app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -384,9 +384,9 @@ app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtec
     } catch (err) {
         res.status(400).send()
     }
-})
+}))
 
-app.post('/add/node', appUtils.csrfProtection(), async function (req, res) {
+app.post('/add/node', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     let name = req.body.module
@@ -411,9 +411,9 @@ app.post('/add/node', appUtils.csrfProtection(), async function (req, res) {
     } else {
         res.status(400).send('Invalid module name')
     }
-})
+}))
 
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/scorecard', appUtils.csrfProtection(), async function (req, res) {
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/scorecard', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -442,7 +442,7 @@ app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/scorecard', appUtils.csr
         }
         res.status(404).send(mustache.render(templates['404'], { sessionuser: req.session.user }, templates.partials))
     }
-})
+}))
 
 function prepareScorecard (node) {
     if (node.scorecard) {

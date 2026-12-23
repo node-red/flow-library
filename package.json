@@ -49,6 +49,6 @@
         "vanilla-cookieconsent": "^2.8.8"
     },
     "engines": {
-        "node": "18"
+        "node": "24"
     }
 }

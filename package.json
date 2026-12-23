@@ -24,7 +24,6 @@
         "fs-extra": "11.4.1",
         "jsdom": "25.0.1",
         "marked": "14.1.4",
-        "mastodon": "1.2.2",
         "mongodb": "7.10.1",
         "mustache": "4.2.0",
         "node-red-dev": "^0.1.6",

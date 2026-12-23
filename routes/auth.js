@@ -54,10 +54,10 @@ function loginCallback (req, res) {
             res.end()
             return
         }
-        req.session.accessToken = accessToken
         try {
-            const user = await github.getAuthedUser(req.session.accessToken)
+            const user = await github.getAuthedUser(accessToken)
             await users.ensureExists(user.login, user)
+            req.session.accessToken = accessToken
             req.session.user = {
                 login: user.login,
                 avatar_url: user.avatar_url,

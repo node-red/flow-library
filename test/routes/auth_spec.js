@@ -77,6 +77,16 @@ describe('auth routes', function () {
         })
     })
 
+    it('does not log in if the user cannot be retrieved from github', async function () {
+        session = {}
+        sandbox.stub(OAuth2.prototype, 'getOAuthAccessToken').yields(null, 'token')
+        sandbox.stub(github, 'getAuthedUser').rejects(new Error('GitHub request failed: 503'))
+        const response = await fetch(baseUrl + '/login/callback?code=abc')
+        response.status.should.equal(400)
+        session.should.not.have.property('accessToken')
+        session.should.not.have.property('user')
+    })
+
     it('ignores repeated return parameters', async function () {
         session = { accessToken: 'token' }
         const location = await getRedirect('/login?return=/a&return=//example.com')

@@ -31,7 +31,7 @@ app.post('/flow', appUtils.asyncHandler(async function (req, res) {
             res.send('/flow/' + id)
         } catch (err) {
             console.log('Error creating flow:', err)
-            res.send(err)
+            res.status(400).send(err.toString())
         }
     } else {
         res.status(403).end()

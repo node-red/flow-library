@@ -39,8 +39,9 @@ app.use(function (req, res, next) {
     }
     next()
 })
-app.get('/', appUtils.asyncHandler(async function (req, res) {
+app.get('/', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.csrfToken = req.csrfToken()
 
     context.categories = await categories.getAll()
     context.sessionuser = req.session.user
@@ -149,8 +150,9 @@ app.get('/things', appUtils.asyncHandler(async function (req, res) {
     }
 }))
 
-app.get('/search', appUtils.asyncHandler(async function (req, res) {
+app.get('/search', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
     context.isModerator = req.session.user?.isModerator

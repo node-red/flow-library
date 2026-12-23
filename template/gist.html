@@ -121,7 +121,7 @@ $(function() {
     $('#refresh-flow').click(function(event) {
         $("#refresh-flow-loader").show();
         $("#refresh-gist-error").hide();
-        $.post("/flow/{{ id }}/refresh",function(data,textStatus,jqXHR) {
+        $.post("/flow/{{ id }}/refresh", {_csrf: "{{csrfToken}}"}, function(data,textStatus,jqXHR) {
             if (jqXHR.status != 304) {
                 window.location.reload();
             }

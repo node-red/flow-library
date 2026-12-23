@@ -34,16 +34,17 @@ async function verifyOwner (req, res, next) {
     }
 }
 
-app.get('/add/collection', function (req, res) {
+app.get('/add/collection', appUtils.csrfProtection(), function (req, res) {
     if (!req.session.user) {
         return res.redirect('/add')
     }
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     res.send(mustache.render(templates.addCollection, context, templates.partials))
 })
 
-app.post('/collection', appUtils.asyncHandler(async function (req, res) {
+app.post('/collection', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     if (req.session.accessToken) {
         const collection = {
             gitOwners: [req.session.user.login],
@@ -183,7 +184,7 @@ app.post('/collection/:id/delete', appUtils.csrfProtection(), verifyOwner, appUt
     }
 }))
 
-app.post('/collection/:id/add/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/collection/:id/add/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
     let thingId = req.params.thingId
     if (req.params.scope) {
         thingId = req.params.scope + '/' + thingId

@@ -216,7 +216,7 @@ function addToCollection (id) {
             $.ajax({
                 url: '/collection/' + collectionId + '/add/' + id,
                 method: 'POST',
-                data: {},
+                data: { _csrf: csrfToken },
                 success: function (data) {
                     closeDialog()
                 }

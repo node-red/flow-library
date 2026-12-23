@@ -10,8 +10,9 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.get('/user/:username', appUtils.asyncHandler(async function (req, res) {
+app.get('/user/:username', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.username = req.params.username
     context.query = {

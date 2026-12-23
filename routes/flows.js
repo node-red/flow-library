@@ -12,7 +12,7 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.post('/flow', appUtils.asyncHandler(async function (req, res) {
+app.post('/flow', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     if (req.session.accessToken) {
         const gistPost = {
             description: req.body.title,
@@ -225,7 +225,7 @@ async function verifyOwner (req, res, next) {
     }
 }
 
-app.post('/flow/:id/tags', verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/flow/:id/tags', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         await gister.updateTags(req.params.id, req.body.tags)
         res.status(200).end()
@@ -235,7 +235,7 @@ app.post('/flow/:id/tags', verifyOwner, appUtils.asyncHandler(async function (re
     }
 }))
 
-app.post('/flow/:id/refresh', verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/flow/:id/refresh', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         const result = await gister.refresh(req.params.id)
         if (result === null) {
@@ -298,11 +298,12 @@ app.post('/flow/:id/delete', checkFlowId, appUtils.csrfProtection(), verifyOwner
     }
 }))
 
-app.get('/add/flow', function (req, res) {
+app.get('/add/flow', appUtils.csrfProtection(), function (req, res) {
     if (!req.session.user) {
         return res.redirect('/add')
     }
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     res.send(mustache.render(templates.addFlow, context, templates.partials))
 })

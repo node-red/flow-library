@@ -97,7 +97,8 @@ app.get('/things', appUtils.asyncHandler(async function (req, res) {
     const query = queryFromRequest(req)
 
     try {
-        const result = await viewster.getForQuery(query)
+        // The JSON format is used by external clients that rely on having the full records
+        const result = await viewster.getForQuery(query, { allFields: query.format === 'json' })
         result.things = result.things || []
         result.things.forEach(function (thing) {
             thing.isNode = thing.type === 'node'

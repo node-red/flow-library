@@ -1,7 +1,7 @@
+const crypto = require('crypto')
+
 const express = require('express')
 const mustache = require('mustache')
-
-const uuid = require('uuid')
 
 const collections = require('../lib/collections')
 const gister = require('../lib/gists')
@@ -271,7 +271,7 @@ app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), appUtils.asyn
         })
         res.end()
     } else if (ccCookie && ccCookie.level.includes('functionality')) {
-        const rateID = uuid.v4()
+        const rateID = crypto.randomUUID()
         res.cookie('rateID', rateID, { maxAge: 31556952000 })
         await ratings.rateThing(id, rateID, Number(req.body.rating))
         res.writeHead(303, {

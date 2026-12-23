@@ -1,10 +1,9 @@
+const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
 
 const express = require('express')
 const mustache = require('mustache')
-
-const uuid = require('uuid')
 const validatePackage = require('validate-npm-package-name')
 
 const settings = require('../config')
@@ -297,7 +296,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.csrfPro
         })
         res.end()
     } else if (ccCookie && ccCookie.level.includes('functionality')) {
-        const rateID = uuid.v4()
+        const rateID = crypto.randomUUID()
         res.cookie('rateID', rateID, { maxAge: 31556952000 })
         await ratings.rateThing(id, rateID, Number(req.body.rating))
         res.writeHead(303, {

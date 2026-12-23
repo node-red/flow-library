@@ -66,6 +66,7 @@ $(function() {
                     }
                     return a.localeCompare(b);
                 });
+                var escapeHTML = function(str) { return $('<div>').text(str).html(); };
                 var report = "";
                 if (result.flowCount > 0) {
                     report += 'Flows: '+result.flowCount+'\n';
@@ -82,7 +83,7 @@ $(function() {
                 var moduleList = {};
                 types.forEach(function(t) {
                     var type = result.types[t];
-                    report += ' '+t.padEnd(result.maxTypeLength)+' | ';
+                    report += ' '+escapeHTML(t.padEnd(result.maxTypeLength))+' | ';
                     report += (type.count+"").padStart(5)+' | ';
                     var m;
                     if (type.module.length === 0) {
@@ -118,7 +119,7 @@ $(function() {
                 var subflows = Object.keys(result.subflows);
                 subflows.forEach(function(id) {
                     var sf = result.subflows[id];
-                    report += ' '+('subflow:'+sf.id).padEnd(result.maxTypeLength)+' | ';
+                    report += ' '+escapeHTML(('subflow:'+sf.id).padEnd(result.maxTypeLength))+' | ';
                     report += (sf.instanceCount+"").padStart(5)+' | ';
                     report += "\n"
                 })

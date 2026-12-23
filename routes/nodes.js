@@ -194,6 +194,9 @@ async function getNode (id, scope, collection, req, res) {
                 }
             };
         }
+        // The rewriting above inserts values from the module's repository url, so
+        // the result has to be sanitized again
+        node.readme = appUtils.sanitizeHTML(node.readme)
         if (collection && collectionSiblings && collectionSiblings.length > 0) {
             node.collectionName = collectionSiblings[0].name
             node.collectionPrev = collectionSiblings[0].prev

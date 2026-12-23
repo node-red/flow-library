@@ -7,7 +7,7 @@ $(function() {
     $('#edit-tags').click(function(event) {
         event.preventDefault();
         $('ul.flow-tags').attr('id',"add-flow-tags");
-        tagEditor = tagger({lipre:'',lipost:''});
+        tagEditor = tagger();
         $('#edit-tags').hide();
         $('#edit-tags-cancel').show();
         $('#edit-tags-done').show();

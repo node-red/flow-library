@@ -1,21 +1,19 @@
 // eslint-disable-next-line no-unused-vars
-const tagger = function (options) {
+const tagger = function () {
     let tags = []
-    options = options || {}
-    const lipre = options.lipre || ''
-    const lipost = options.lipost || ''
 
     const tagList = $('ul#add-flow-tags')
     const originalTags = []
 
-    function formatTag (tag) {
-        return lipre.replace(/@@TAG@@/g, tag) + tag + lipost.replace(/@@TAG@@/g, tag)
+    // Tags are user-provided, so must be set as text rather than HTML
+    function setEditableTag (li, tag) {
+        li.text(tag + ' ').append('<a href="#"><i class="icon icon-remove"></i></a>')
     }
 
     $('li', tagList).each(function (i, e) {
         const li = $(e)
         const tag = li.attr('tag')
-        li.html(tag + ' <a href="#"><i class="icon icon-remove"></i></a>')
+        setEditableTag(li, tag)
         $('a', li).click(function (e) {
             removeTag(tag)
             e.preventDefault()
@@ -70,7 +68,7 @@ const tagger = function (options) {
                 li.remove()
             } else {
                 const tag = $(li).attr('tag')
-                li.html(formatTag(tag))
+                li.text(tag)
             }
         })
     }
@@ -79,16 +77,16 @@ const tagger = function (options) {
         $('li', tagList).remove()
         tags = originalTags
         for (const i in tags) {
-            tagList.append($('<li>').html(formatTag(tags[i])).attr('tag', tags[i]))
+            tagList.append($('<li>').text(tags[i]).attr('tag', tags[i]))
         }
     }
     function addTag (tag) {
-        tag = tag.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         const i = $.inArray(tag, tags)
         if (i === -1) {
             tags.push(tag)
 
-            const newtag = $('<li>').html(tag + ' <a href="#"><i class="icon icon-remove"></i></a>')
+            const newtag = $('<li>')
+            setEditableTag(newtag, tag)
             $(newtag).attr('tag', tag)
             $('a', newtag).click(function (e) {
                 removeTag(tag)
@@ -97,7 +95,7 @@ const tagger = function (options) {
             tagInput.parent().before(newtag)
             return true
         } else {
-            const existingTag = $("li[tag='" + tag + "']", tagList)
+            const existingTag = $('li', tagList).filter(function () { return $(this).attr('tag') === tag })
             existingTag.css({ borderColor: '#f00', background: '#fcc' })
             window.setTimeout(function () {
                 existingTag.css({ borderColor: '#ccc', background: '#f5f5f5' })

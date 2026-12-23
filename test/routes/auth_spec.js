@@ -72,19 +72,46 @@ describe('auth routes', function () {
             sandbox.stub(OAuth2.prototype, 'getOAuthAccessToken').yields(null, 'token')
             sandbox.stub(github, 'getAuthedUser').resolves({ login: 'test' })
             sandbox.stub(users, 'ensureExists').resolves()
-            const location = await getRedirect('/login/callback?code=abc')
+            const state = new URL(authorizeUrl).searchParams.get('state')
+            const location = await getRedirect('/login/callback?code=abc&state=' + state)
             location.should.equal(expected)
         })
     })
 
     it('does not log in if the user cannot be retrieved from github', async function () {
-        session = {}
+        session = { oauthState: 'state' }
         sandbox.stub(OAuth2.prototype, 'getOAuthAccessToken').yields(null, 'token')
         sandbox.stub(github, 'getAuthedUser').rejects(new Error('GitHub request failed: 503'))
-        const response = await fetch(baseUrl + '/login/callback?code=abc')
+        const response = await fetch(baseUrl + '/login/callback?code=abc&state=state')
         response.status.should.equal(400)
         session.should.not.have.property('accessToken')
         session.should.not.have.property('user')
+    })
+
+    it('uses a different state for each login', async function () {
+        session = {}
+        const first = new URL(await getRedirect('/login')).searchParams.get('state')
+        const second = new URL(await getRedirect('/login')).searchParams.get('state')
+        first.should.match(/^[0-9a-f]{32}$/)
+        second.should.not.equal(first)
+        session.oauthState.should.equal(second)
+    })
+
+    Object.entries({
+        'the state is missing': [{ oauthState: 'state' }, ''],
+        'the state does not match': [{ oauthState: 'state' }, '&state=other'],
+        'the state is repeated': [{ oauthState: 'state' }, '&state=state&state=state'],
+        'no login was started': [{}, '&state=state'],
+        'no login was started and there is no state': [{}, '']
+    }).forEach(([name, [initialSession, query]]) => {
+        it(`rejects the callback if ${name}`, async function () {
+            session = { ...initialSession }
+            const getToken = sandbox.stub(OAuth2.prototype, 'getOAuthAccessToken')
+            const response = await fetch(baseUrl + '/login/callback?code=abc' + query)
+            response.status.should.equal(403)
+            sinon.assert.notCalled(getToken)
+            session.should.eql({})
+        })
     })
 
     it('ignores repeated return parameters', async function () {

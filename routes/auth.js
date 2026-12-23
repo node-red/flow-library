@@ -1,3 +1,5 @@
+const crypto = require('crypto')
+
 const express = require('express')
 const OAuth2 = require('oauth').OAuth2
 
@@ -17,10 +19,13 @@ function login (req, res) {
         } else {
             delete req.session.returnPath
         }
+        // Used to check the callback is for a login started by this session
+        req.session.oauthState = crypto.randomBytes(16).toString('hex')
         res.writeHead(303, {
             Location: oauth.getAuthorizeUrl({
                 redirect_uri: settings.github.authCallback,
-                scope: 'gist'
+                scope: 'gist',
+                state: req.session.oauthState
             })
         })
         res.end()
@@ -37,6 +42,14 @@ function logout (req, res) {
     })
 }
 function loginCallback (req, res) {
+    const expectedState = req.session.oauthState
+    // Each state can only be used once
+    delete req.session.oauthState
+    if (!expectedState || req.query.state !== expectedState) {
+        console.log(`Login rejected: invalid state ${req.ip}`)
+        res.status(403).send('Login failed. Please try again.')
+        return
+    }
     if (!req.query.code) {
         res.writeHead(403)
         res.end()

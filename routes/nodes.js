@@ -35,10 +35,10 @@ app.get('/nodes', appUtils.asyncHandler(async function (req, res) {
     }
 }))
 
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtection(), appUtils.asyncHandler(function (req, res) {
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.asyncHandler(function (req, res) {
     return getNode(req.params.id, req.params.scope, null, req, res)
 }))
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/in/:collection', appUtils.csrfProtection(), appUtils.asyncHandler(function (req, res) {
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/in/:collection', appUtils.asyncHandler(function (req, res) {
     return getNode(req.params.id, req.params.scope, req.params.collection, req, res)
 }))
 
@@ -58,7 +58,6 @@ async function getNode (id, scope, collection, req, res) {
         node.isAdmin = node.sessionuser && req.session.user.isAdmin
         node.isModerator = req.session.user?.isModerator
         node.Admins = settings.admins
-        node.csrfToken = req.csrfToken()
         node.pageTitle = req.params.id + ' (node)'
 
         if (node.deprecated && typeof node.deprecated === 'string') {
@@ -243,11 +242,11 @@ app.get('/icons/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/:type', function (req, 
     }
 })
 
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/refresh', appUtils.csrfProtection(), function (req, res) {
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/refresh', function (req, res) {
     res.status(400).send('This end point is no longer used. If you are calling it directly - update to use POST /add/node instead')
 })
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/report', appUtils.csrfProtection(), function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/report', function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -272,7 +271,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/report', appUtils.csrfP
     res.end()
 })
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     let ccCookie
     try {
@@ -311,7 +310,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/rate', appUtils.csrfPro
     }
 }))
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/category', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/category', appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -334,7 +333,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/category', appUtils.csr
     res.end()
 }))
 
-app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -360,14 +359,13 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.cs
     res.end()
 }))
 
-app.get('/add/node', appUtils.csrfProtection(), function (req, res) {
+app.get('/add/node', function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
-    context.csrfToken = req.csrfToken()
     res.send(mustache.render(templates.addNode, context, templates.partials))
 })
 
-app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
+app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -388,7 +386,7 @@ app.delete('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})', appUtils.csrfProtec
     }
 }))
 
-app.post('/add/node', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/add/node', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     let name = req.body.module
@@ -415,7 +413,7 @@ app.post('/add/node', appUtils.csrfProtection(), appUtils.asyncHandler(async fun
     }
 }))
 
-app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/scorecard', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/scorecard', appUtils.asyncHandler(async function (req, res) {
     let id = req.params.id
     if (req.params.scope) {
         id = req.params.scope + '/' + id
@@ -428,7 +426,6 @@ app.get('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/scorecard', appUtils.csr
     try {
         const node = await npmNodes.get(id)
         node.sessionuser = req.session.user
-        node.csrfToken = req.csrfToken()
         node.pageTitle = req.params.id + ' (node)'
 
         prepareScorecard(node)

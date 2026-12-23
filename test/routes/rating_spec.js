@@ -5,7 +5,6 @@ const should = require('should')
 const sinon = require('sinon')
 
 const ratings = require('../../lib/ratings')
-const appUtils = require('../../lib/utils')
 
 const sandbox = sinon.createSandbox()
 
@@ -14,23 +13,17 @@ const CONSENT = 'cc_cookie=' + encodeURIComponent('{"level":["functionality"]}')
 describe('rating routes', function () {
     let server
     let baseUrl
-    let csrfCookie
-    let csrfToken
 
     before(async function () {
         const app = express()
         app.use(cookieParser())
         app.use(express.urlencoded({ extended: true }))
         app.use((req, res, next) => { req.session = {}; next() })
-        app.get('/csrf', appUtils.csrfProtection(), (req, res) => res.send(req.csrfToken()))
         app.use(require('../../routes/flows'))
         app.use(require('../../routes/nodes'))
         app.use(require('../../routes/collections'))
         await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve) })
         baseUrl = `http://127.0.0.1:${server.address().port}`
-        const response = await fetch(`${baseUrl}/csrf`)
-        csrfCookie = response.headers.get('set-cookie').split(';')[0]
-        csrfToken = await response.text()
     })
 
     beforeEach(function () {
@@ -51,8 +44,8 @@ describe('rating routes', function () {
         return fetch(`${baseUrl}${path}/rate`, {
             method: 'POST',
             redirect: 'manual',
-            headers: { cookie: [csrfCookie, ...cookies].join('; ') },
-            body: new URLSearchParams({ _csrf: csrfToken, rating: 4 })
+            headers: { cookie: cookies.join('; ') },
+            body: new URLSearchParams({ rating: 4 })
         })
     }
 

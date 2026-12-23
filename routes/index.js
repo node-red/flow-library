@@ -5,11 +5,15 @@ const mustache = require('mustache')
 
 const settings = require('../config')
 const categories = require('../lib/categories')
+const csrf = require('../lib/csrf')
 const templates = require('../lib/templates')
 const appUtils = require('../lib/utils')
 const viewster = require('../lib/view')
 
 const app = express()
+
+// This is the first set of routes to be added to the app, so this applies to them all
+app.use(csrf.rejectCrossOrigin)
 
 function queryFromRequest (req) {
     const query = Object.assign({}, req.query)
@@ -39,10 +43,8 @@ app.use(function (req, res, next) {
     }
     next()
 })
-app.get('/', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/', appUtils.asyncHandler(async function (req, res) {
     const context = {}
-    context.csrfToken = req.csrfToken()
-
     context.categories = await categories.getAll()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
@@ -150,9 +152,8 @@ app.get('/things', appUtils.asyncHandler(async function (req, res) {
     }
 }))
 
-app.get('/search', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/search', appUtils.asyncHandler(async function (req, res) {
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
     context.isModerator = req.session.user?.isModerator

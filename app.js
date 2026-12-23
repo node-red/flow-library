@@ -67,36 +67,12 @@ const limiter = rateLimit({
         app.use(require('./routes/collections'))
         app.use(require('./routes/categories'))
         app.use(function (err, req, res, next) {
-            if (err.code !== 'EBADCSRFTOKEN') {
-                console.log(`Error: ${req.method} ${req.url} ${req.ip}`, err)
-                if (res.headersSent) {
-                    return next(err)
-                }
-                const status = err.status >= 400 && err.status < 500 ? err.status : 500
-                res.status(status).send(status === 500 ? 'Internal server error' : 'Invalid request')
-                return
+            console.log(`Error: ${req.method} ${req.url} ${req.ip}`, err)
+            if (res.headersSent) {
+                return next(err)
             }
-            // handle CSRF token errors here
-            res.status(403)
-            res.send('Invalid request')
-            let stringBody = ''
-            if (req.method === 'POST') {
-                stringBody = req.body
-                if (typeof req.body === 'object') {
-                    try {
-                        stringBody = JSON.stringify(req.body)
-                    } catch (err) {
-                    }
-                }
-                if (typeof stringBody !== 'string') {
-                    stringBody = '' + stringBody
-                }
-                if (stringBody.length > 30) {
-                    const l = stringBody.length
-                    stringBody = stringBody.substring(0, 30) + `...[length:${l}]`
-                }
-            }
-            console.log(`CSRF Error: ${req.method} ${req.url} ${req.ip} ${stringBody} `)
+            const status = err.status >= 400 && err.status < 500 ? err.status : 500
+            res.status(status).send(status === 500 ? 'Internal server error' : 'Invalid request')
         })
         app.use(function (req, res) {
             // We see lots of requests to these paths that we don't want to flood

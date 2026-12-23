@@ -121,10 +121,6 @@ $(function() {
             // tags: tags.get()
         };
 
-        {{#csrfToken}}
-        category._csrf = '{{csrfToken}}';
-        {{/csrfToken}}
-
         if (addItem) {
             category.items = [addItem];
         }

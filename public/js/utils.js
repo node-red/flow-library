@@ -1,4 +1,4 @@
-/* global loggedInUser, csrfToken */
+/* global loggedInUser */
 
 const utils = (function () {
     function debounce (init, func, wait) {
@@ -219,7 +219,6 @@ function addToCollection (id) {
             $.ajax({
                 url: '/collection/' + collectionId + '/add/' + id,
                 method: 'POST',
-                data: { _csrf: csrfToken },
                 success: function (data) {
                     closeDialog()
                 }

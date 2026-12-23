@@ -31,7 +31,7 @@ $(function() {
             $('#edit-tags-cancel').hide();
             $('#edit-tags-done').hide();
             var tags = tagEditor.get();
-            $.post("/flow/{{ id }}/tags",{_csrf: '{{csrfToken}}', tags:tags},function(data) {
+            $.post("/flow/{{ id }}/tags",{tags:tags},function(data) {
                 tagEditor.strip();
                 $('ul.flow-tags').attr('id',"");
                 tagEditor = null;

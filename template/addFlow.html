@@ -148,8 +148,7 @@ $(function() {
             title: $.trim($("#add-flow-title").val()),
             description: $("#add-flow-desc").val(),
             flow: $("#add-flow-flow").val(),
-            tags: tags.get(),
-            _csrf: '{{csrfToken}}'
+            tags: tags.get()
         };
         $.post("/flow",flow,function(data) {
             window.location = data;

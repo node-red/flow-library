@@ -22,12 +22,11 @@ app.get('/categories', appUtils.asyncHandler(async function (req, res) {
 /**
  * Page: Add Category
  */
-app.get('/add/category', appUtils.csrfProtection(), appUtils.requireRole('admin'), function (req, res) {
+app.get('/add/category', appUtils.requireRole('admin'), function (req, res) {
     if (!req.session.user) {
         return res.redirect('/add')
     }
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     res.send(mustache.render(templates.addCategory, context, templates.partials))
 })
@@ -35,7 +34,7 @@ app.get('/add/category', appUtils.csrfProtection(), appUtils.requireRole('admin'
 /**
  * API: Add Category
  */
-app.post('/categories', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
+app.post('/categories', appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const collection = {
         name: req.body.title,
         description: req.body.description
@@ -52,9 +51,8 @@ app.post('/categories', appUtils.csrfProtection(), appUtils.requireRole('admin')
 /**
  * Page: Category view
  */
-app.get('/categories/:category', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/categories/:category', appUtils.asyncHandler(async function (req, res) {
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
     context.isModerator = req.session.user?.isModerator
@@ -81,9 +79,8 @@ app.get('/categories/:category', appUtils.csrfProtection(), appUtils.asyncHandle
 /**
  * Page: Edit Category
  */
-app.get('/categories/:category/edit', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
+app.get('/categories/:category/edit', appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     try {
         context.category = await categories.get(req.params.category)
@@ -98,7 +95,7 @@ app.get('/categories/:category/edit', appUtils.csrfProtection(), appUtils.requir
 /**
  * API: Edit Category
  */
-app.put('/categories/:category', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
+app.put('/categories/:category', appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const category = {
         _id: req.params.category
     }

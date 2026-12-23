@@ -35,17 +35,16 @@ async function verifyOwner (req, res, next) {
     }
 }
 
-app.get('/add/collection', appUtils.csrfProtection(), function (req, res) {
+app.get('/add/collection', function (req, res) {
     if (!req.session.user) {
         return res.redirect('/add')
     }
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     res.send(mustache.render(templates.addCollection, context, templates.partials))
 })
 
-app.post('/collection', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/collection', appUtils.asyncHandler(async function (req, res) {
     if (req.session.accessToken) {
         const collection = {
             gitOwners: [req.session.user.login],
@@ -69,7 +68,7 @@ app.post('/collection', appUtils.csrfProtection(), appUtils.asyncHandler(async f
     }
 }))
 
-app.get('/collection/:id', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/collection/:id', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     const id = req.params.id
     context.sessionuser = req.session.user
@@ -114,7 +113,6 @@ app.get('/collection/:id', appUtils.csrfProtection(), appUtils.asyncHandler(asyn
         if (context.sessionuser) {
             context.owned = isCollectionOwned(collection, context.sessionuser.login)
         }
-        context.csrfToken = req.csrfToken()
         res.send(mustache.render(templates.collection, context, templates.partials))
     } catch (err) {
         console.log(err)
@@ -122,9 +120,8 @@ app.get('/collection/:id', appUtils.csrfProtection(), appUtils.asyncHandler(asyn
     }
 }))
 
-app.get('/collection/:id/edit', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.get('/collection/:id/edit', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     try {
         const collection = await collections.get(req.params.id)
@@ -137,7 +134,7 @@ app.get('/collection/:id/edit', appUtils.csrfProtection(), verifyOwner, appUtils
     }
 }))
 
-app.put('/collection/:id', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.put('/collection/:id', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     if (req.session.accessToken) {
         const collection = {
             _id: req.params.id
@@ -172,7 +169,7 @@ app.put('/collection/:id', appUtils.csrfProtection(), verifyOwner, appUtils.asyn
     }
 }))
 
-app.post('/collection/:id/delete', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/collection/:id/delete', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         await collections.remove(req.params.id)
         res.writeHead(303, {
@@ -185,7 +182,7 @@ app.post('/collection/:id/delete', appUtils.csrfProtection(), verifyOwner, appUt
     }
 }))
 
-app.post('/collection/:id/add/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/collection/:id/add/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     let thingId = req.params.thingId
     if (req.params.scope) {
         thingId = req.params.scope + '/' + thingId
@@ -199,7 +196,7 @@ app.post('/collection/:id/add/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', ap
     }
 }))
 
-app.post('/collection/:id/delete/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/collection/:id/delete/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     let thingId = req.params.thingId
     if (req.params.scope) {
         thingId = req.params.scope + '/' + thingId
@@ -213,7 +210,7 @@ app.post('/collection/:id/delete/:scope(@[^\\/]{1,})?/:thingId([^@][^\\/]{1,})',
     }
 }))
 
-app.post('/collection/:id/rate', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/collection/:id/rate', appUtils.asyncHandler(async function (req, res) {
     const id = req.params.id
     let ccCookie
     try {

@@ -115,10 +115,6 @@ $(function() {
             // tags: tags.get()
         };
 
-        {{#csrfToken}}
-        collection._csrf = '{{csrfToken}}';
-        {{/csrfToken}}
-
         if (addItem) {
             collection.items = [addItem];
         }

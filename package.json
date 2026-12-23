@@ -29,7 +29,6 @@
         "mustache": "4.2.0",
         "node-red-dev": "^0.1.6",
         "oauth": "0.10.2",
-        "request": "2.88.2",
         "serve-static": "1.16.3",
         "tar": "8.2.0",
         "uuid": "10.0.0",

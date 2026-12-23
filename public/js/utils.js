@@ -1,3 +1,5 @@
+/* global loggedInUser, csrfToken */
+
 const utils = (function () {
     function debounce (init, func, wait) {
         let timeout
@@ -192,6 +194,7 @@ $(function () {
     })
 })
 
+// eslint-disable-next-line no-unused-vars
 function addToCollection (id) {
     $('body').css({ height: '100%', overflow: 'hidden' })
     const dialog = $('<div class="dialog-shade"><div class="dialog">' +
@@ -220,7 +223,7 @@ function addToCollection (id) {
                 success: function (data) {
                     closeDialog()
                 }
-            }).fail(function (err) {
+            }).fail(function () {
                 dialog.find('.dialog-warning').show()
                 select.prop('disabled', false)
                 dialog.find('.loader').hide()
@@ -235,8 +238,4 @@ function closeDialog () {
     $('.dialog-shade').hide()
     $('.dialog-shade:not(.dialog-fixed)').remove()
     return false
-}
-
-function showRule (ruleID) {
-
 }

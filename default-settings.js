@@ -1,12 +1,10 @@
-var path = require('path');
-
-var settings = {
+const settings = {
     port: 8080,
     github: {
-        clientId: "",
-        secret: "",
-        authCallback: "http://localhost:8080/login/callback",
-        accessToken: ""
+        clientId: '',
+        secret: '',
+        authCallback: 'http://localhost:8080/login/callback',
+        accessToken: ''
     },
     mongo: {
         url: 'mongodb://mongo/flows'
@@ -15,7 +13,7 @@ var settings = {
         key: 'nr.sid',
         secret: 'giraffe'
     },
-    admins: ["knolleary","dceejay"],
+    admins: ['knolleary', 'dceejay'],
     moderators: [],
     mastodon: {
         url: '',
@@ -28,11 +26,11 @@ var settings = {
         block: []
     },
     aws: {
-        iconBucket: "",
-        accessKeyId: "",
-        secretAccessKey: "",
-        region: ""
+        iconBucket: '',
+        accessKeyId: '',
+        secretAccessKey: '',
+        region: ''
     }
-};
+}
 
-module.exports = settings;
+module.exports = settings

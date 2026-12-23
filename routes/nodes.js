@@ -347,7 +347,7 @@ app.post('/node/:scope(@[^\\/]{1,})?/:id([^@][^\\/]{1,})/deprecate', appUtils.cs
     }
     if (req.session.user?.isAdmin || req.session.user?.isModerator) {
         let deprecated = false
-        if (req.body.deprecated == 'on') {
+        if (req.body.deprecated === 'on') {
             deprecated = true
             if (req.body.message?.trim().length > 0) {
                 deprecated = req.body.message.trim()

@@ -6,7 +6,7 @@ const templates = require('../lib/templates')
 const appUtils = require('../lib/utils')
 
 const app = express()
-app.get('/admin/log', appUtils.asyncHandler(async function (req, res) {
+app.get('/admin/log', appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     try {

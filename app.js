@@ -1,7 +1,7 @@
 const path = require('path')
 
 const bodyParser = require('body-parser')
-const MongoStore = require('connect-mongo')
+const { MongoStore } = require('connect-mongo')
 const cookieParser = require('cookie-parser')
 const express = require('express')
 const { rateLimit } = require('express-rate-limit')

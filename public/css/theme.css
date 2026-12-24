@@ -226,7 +226,7 @@ hr {
     padding: 0 1.5rem;
 }
 
-/* ---- Site header: the same sizes and breakpoint as nodered.org ---- */
+/* ---- Site header: the same sizes as nodered.org ---- */
 html {
     scroll-padding-top: 5.5rem;
 }
@@ -355,7 +355,8 @@ html {
 .menu[aria-expanded="false"] .close-menu {
     display: none;
 }
-@media (max-width: 49.99rem) {
+/* wider than the 50rem of nodered.org, as the name and links here are longer */
+@media (max-width: 55.99rem) {
     html {
         scroll-padding-top: 5rem;
     }

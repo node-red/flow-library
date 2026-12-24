@@ -10,23 +10,24 @@ const app = express()
 /**
  * Page: Browse Categories
  */
-app.get('/categories', async function (req, res) {
+app.get('/categories', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.categories = await categories.getAll()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
     context.isModerator = req.session.user?.isModerator
     res.send(mustache.render(templates.categories, context, templates.partials))
-})
+}))
 
 /**
  * Page: Add Category
  */
-app.get('/add/category', appUtils.requireRole('admin'), function (req, res) {
+app.get('/add/category', appUtils.csrfProtection(), appUtils.requireRole('admin'), function (req, res) {
     if (!req.session.user) {
         return res.redirect('/add')
     }
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     res.send(mustache.render(templates.addCategory, context, templates.partials))
 })
@@ -34,7 +35,7 @@ app.get('/add/category', appUtils.requireRole('admin'), function (req, res) {
 /**
  * API: Add Category
  */
-app.post('/categories', appUtils.requireRole('admin'), async function (req, res) {
+app.post('/categories', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const collection = {
         name: req.body.title,
         description: req.body.description
@@ -46,13 +47,14 @@ app.post('/categories', appUtils.requireRole('admin'), async function (req, res)
         console.log('Error creating category:', err)
         res.send(err)
     }
-})
+}))
 
 /**
  * Page: Category view
  */
-app.get('/categories/:category', async function (req, res) {
+app.get('/categories/:category', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
     context.isModerator = req.session.user?.isModerator
@@ -74,12 +76,12 @@ app.get('/categories/:category', async function (req, res) {
         }
         res.status(404).send(mustache.render(templates['404'], context, templates.partials))
     }
-})
+}))
 
 /**
  * Page: Edit Category
  */
-app.get('/categories/:category/edit', appUtils.csrfProtection(), appUtils.requireRole('admin'), async function (req, res) {
+app.get('/categories/:category/edit', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
@@ -91,12 +93,12 @@ app.get('/categories/:category/edit', appUtils.csrfProtection(), appUtils.requir
         console.log('err', err)
         res.sendStatus(400)
     }
-})
+}))
 
 /**
  * API: Edit Category
  */
-app.put('/categories/:category', appUtils.csrfProtection(), appUtils.requireRole('admin'), async function (req, res) {
+app.put('/categories/:category', appUtils.csrfProtection(), appUtils.requireRole('admin'), appUtils.asyncHandler(async function (req, res) {
     const category = {
         _id: req.params.category
     }
@@ -113,6 +115,6 @@ app.put('/categories/:category', appUtils.csrfProtection(), appUtils.requireRole
         console.log('Error updating category:', err)
         res.status(400).json(err)
     }
-})
+}))
 
 module.exports = app

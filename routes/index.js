@@ -6,6 +6,7 @@ const mustache = require('mustache')
 const settings = require('../config')
 const categories = require('../lib/categories')
 const templates = require('../lib/templates')
+const appUtils = require('../lib/utils')
 const viewster = require('../lib/view')
 
 const app = express()
@@ -38,8 +39,9 @@ app.use(function (req, res, next) {
     }
     next()
 })
-app.get('/', async function (req, res) {
+app.get('/', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.csrfToken = req.csrfToken()
 
     context.categories = await categories.getAll()
     context.sessionuser = req.session.user
@@ -72,9 +74,9 @@ app.get('/', async function (req, res) {
     context.collections.count = counts.collection
 
     res.send(mustache.render(templates.index, context, templates.partials))
-})
+}))
 
-app.get('/things', async function (req, res) {
+app.get('/things', appUtils.asyncHandler(async function (req, res) {
     const response = {
         links: {
             self: '/things?' + querystring.stringify(req.query),
@@ -146,10 +148,11 @@ app.get('/things', async function (req, res) {
         response.err = err
         res.json(response)
     }
-})
+}))
 
-app.get('/search', async function (req, res) {
+app.get('/search', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
     context.isModerator = req.session.user?.isModerator
@@ -158,7 +161,7 @@ app.get('/search', async function (req, res) {
     const query = queryFromRequest(req)
     context.query = query
     res.send(mustache.render(templates.search, context, templates.partials))
-})
+}))
 
 app.get('/add', function (req, res) {
     const context = {}

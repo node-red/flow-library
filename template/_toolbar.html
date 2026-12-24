@@ -85,6 +85,8 @@
                 </ul>
                 <script>
                 var loggedInUser = "{{sessionuser.login}}";
+                // Used by addToCollection - any page that lists things must provide this
+                var csrfToken = "{{csrfToken}}";
                 $(function() {
                     $(document).on("mousedown.close-usermenu", function(evt) { $(".user-menu").hide(); });
                     $(".user-menu").on("mousedown", function(evt) { evt.stopPropagation(); })

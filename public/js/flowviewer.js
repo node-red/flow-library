@@ -574,7 +574,7 @@ function fillFlowSelector(selectedFlowId, flowdata) {
 
     flowdata.forEach(function (obj) {
         if (obj.type == "tab" || obj.type == "subflow") {
-            sltObj.append($('<option></option>').val(obj.id).html(
+            sltObj.append($('<option></option>').val(obj.id).text(
                 (obj.type == "subflow" ? " [SF] " : "") + (obj.label || obj.name)
             ));
         }

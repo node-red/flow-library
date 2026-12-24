@@ -85,7 +85,7 @@ $(function() {
             '</form></div></div>').appendTo('body').show();
     })
     var users = [];
-    {{#collection.gitOwners}}users.push("{{{.}}}");{{/collection.gitOwners}}
+    {{#collection.gitOwners}}users.push("{{.}}");{{/collection.gitOwners}}
 
     $("#manage-users").on('click', function(evt) {
         evt.preventDefault();
@@ -100,7 +100,7 @@ $(function() {
 
         var userList = [];
 
-        var currentUser = "{{{sessionuser.login}}}";
+        var currentUser = "{{sessionuser.login}}";
         var list = $("#collection-user-list");
         users.forEach(addUser);
 

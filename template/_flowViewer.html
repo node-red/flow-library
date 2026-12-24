@@ -232,8 +232,9 @@
         function addTab (tab, index) {
             const classes = 'flowviewer-tab flowviewer-' + tab.type
             const name = tab.type === 'tab' ? 'Flow ' + (index + 1) : tab.label
+            // name comes from the flow, so must be set as text rather than HTML
             const tabDOM = $('.flowviewer-tabs')
-                .append(`<div id="flowviewer-tab-${index}" class="${classes}">${name}</div>`)
+                .append($('<div>', { id: `flowviewer-tab-${index}`, class: classes }).text(name))
                 .on('click', `#flowviewer-tab-${index}`, function () {
                     // add on click to each new tab
                     $('.flowviewer-tab').removeClass('active')

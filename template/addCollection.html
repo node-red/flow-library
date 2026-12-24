@@ -65,7 +65,7 @@ $(function() {
 
     $('#add-flow-desc-preview').click(function(e) {
         var desc = $("#add-flow-desc").val();
-        $("#add-flow-desc-md").html(marked(desc))
+        $("#add-flow-desc-md").html(marked(desc, { sanitize: true }))
         $("#add-flow-desc").hide();
         $("#add-flow-desc-md").show();
         $('#add-flow-desc-preview').removeClass('inactive');

@@ -74,7 +74,7 @@
             <div class="flowinfo" style="text-align: right;"><a class="user-profile-action" href="#" onclick="javascript:addToCollection('{{_id}}');">add to collection</a></div>
             <hr>
             <div style="text-align: right;" class="flowinfo">
-                <form id="request-refresh" action="/node/{{_id}}/refresh" method="POST">
+                <form id="request-refresh" data-module="{{_id}}" action="/node/{{_id}}/refresh" method="POST">
                     <button id="refresh-button" type="button" class="user-profile-action" style="background: none"><span id="refresh-node-label">check for update</span><img id="refresh-node-loader" class="loader" src="/images/loader.gif" /></button>
                     <div id="refresh-node-error" class="dialog-warning" style="position:relative"></div>
                 </form>
@@ -209,7 +209,8 @@
             $("#refresh-button").addClass("submitted");
             $("#refresh-node-loader").show();
             var module = {
-                module: "{{_id}}"
+                // Read from the page, as names are escaped for HTML and not for a script
+                module: $("#request-refresh").attr("data-module")
             };
             $.post("/add/node",module,function(data) {
                 window.location = data;

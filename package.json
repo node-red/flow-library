@@ -26,7 +26,7 @@
         "marked": "14.1.4",
         "mongodb": "7.10.1",
         "mustache": "4.2.0",
-        "node-red-dev": "^0.1.6",
+        "node-red-dev": "^0.2.0",
         "oauth": "0.10.2",
         "serve-static": "1.16.3",
         "tar": "8.2.0",

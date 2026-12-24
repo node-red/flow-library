@@ -68,7 +68,7 @@ describe('escaping of user-provided content', function () {
 
     it('still rewrites relative urls in the readme', async function () {
         const doc = await getNodePage('<img src="a.png">\n\n[link](b.md)', 'https://github.com/a/b.git')
-        doc.querySelectorAll('img[src="https://raw.githubusercontent.com/a/b/master/a.png"]').length.should.equal(1)
-        doc.querySelectorAll('a[href="https://github.com/a/b/blob/master//b.md"]').length.should.equal(1)
+        doc.querySelectorAll('img[src="https://raw.githubusercontent.com/a/b/HEAD/a.png"]').length.should.equal(1)
+        doc.querySelectorAll('a[href="https://github.com/a/b/blob/HEAD//b.md"]').length.should.equal(1)
     })
 })

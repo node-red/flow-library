@@ -577,6 +577,7 @@ select:hover:not(:disabled) {
 }
 .user-profile-action {
     background: none;
+    font-family: inherit;
     color: var(--accent);
     border-radius: 0.375rem;
 }

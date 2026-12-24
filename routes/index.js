@@ -5,10 +5,15 @@ const mustache = require('mustache')
 
 const settings = require('../config')
 const categories = require('../lib/categories')
+const csrf = require('../lib/csrf')
 const templates = require('../lib/templates')
+const appUtils = require('../lib/utils')
 const viewster = require('../lib/view')
 
 const app = express()
+
+// This is the first set of routes to be added to the app, so this applies to them all
+app.use(csrf.rejectCrossOrigin)
 
 function queryFromRequest (req) {
     const query = Object.assign({}, req.query)
@@ -38,9 +43,9 @@ app.use(function (req, res, next) {
     }
     next()
 })
-app.get('/', async function (req, res) {
+app.get('/', appUtils.asyncHandler(async function (req, res) {
     const context = {}
-
+    context.landing = true
     context.categories = await categories.getAll()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
@@ -72,9 +77,9 @@ app.get('/', async function (req, res) {
     context.collections.count = counts.collection
 
     res.send(mustache.render(templates.index, context, templates.partials))
-})
+}))
 
-app.get('/things', async function (req, res) {
+app.get('/things', appUtils.asyncHandler(async function (req, res) {
     const response = {
         links: {
             self: '/things?' + querystring.stringify(req.query),
@@ -93,7 +98,8 @@ app.get('/things', async function (req, res) {
     const query = queryFromRequest(req)
 
     try {
-        const result = await viewster.getForQuery(query)
+        // The JSON format is used by external clients that rely on having the full records
+        const result = await viewster.getForQuery(query, { allFields: query.format === 'json' })
         result.things = result.things || []
         result.things.forEach(function (thing) {
             thing.isNode = thing.type === 'node'
@@ -146,9 +152,9 @@ app.get('/things', async function (req, res) {
         response.err = err
         res.json(response)
     }
-})
+}))
 
-app.get('/search', async function (req, res) {
+app.get('/search', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin
@@ -158,7 +164,7 @@ app.get('/search', async function (req, res) {
     const query = queryFromRequest(req)
     context.query = query
     res.send(mustache.render(templates.search, context, templates.partials))
-})
+}))
 
 app.get('/add', function (req, res) {
     const context = {}

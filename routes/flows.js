@@ -1,7 +1,7 @@
+const crypto = require('crypto')
+
 const express = require('express')
 const mustache = require('mustache')
-
-const uuid = require('uuid')
 
 const collections = require('../lib/collections')
 const gister = require('../lib/gists')
@@ -12,7 +12,7 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.post('/flow', async function (req, res) {
+app.post('/flow', appUtils.asyncHandler(async function (req, res) {
     if (req.session.accessToken) {
         const gistPost = {
             description: req.body.title,
@@ -31,12 +31,12 @@ app.post('/flow', async function (req, res) {
             res.send('/flow/' + id)
         } catch (err) {
             console.log('Error creating flow:', err)
-            res.send(err)
+            res.status(400).send(err.toString())
         }
     } else {
         res.status(403).end()
     }
-})
+}))
 
 const checkFlowId = (req, res, next) => {
     if (!/^[a-zA-Z0-9]+$/.test(req.params.id)) {
@@ -47,9 +47,9 @@ const checkFlowId = (req, res, next) => {
     }
 }
 
-app.get('/flow/:id', checkFlowId, appUtils.csrfProtection(), function (req, res) { getFlow(req.params.id, null, req, res) })
-app.get('/flow/:id/share', checkFlowId, appUtils.csrfProtection(), function (req, res) { getShareableFlow(req.params.id, null, req, res) })
-app.get('/flow/:id/in/:collection', checkFlowId, appUtils.csrfProtection(), function (req, res) { getFlow(req.params.id, req.params.collection, req, res) })
+app.get('/flow/:id', checkFlowId, appUtils.asyncHandler((req, res) => getFlow(req.params.id, null, req, res)))
+app.get('/flow/:id/share', checkFlowId, appUtils.asyncHandler((req, res) => getShareableFlow(req.params.id, null, req, res)))
+app.get('/flow/:id/in/:collection', checkFlowId, appUtils.asyncHandler((req, res) => getFlow(req.params.id, req.params.collection, req, res)))
 
 function parseGistFlow (gist) {
     if (!gist.flow) {
@@ -97,7 +97,7 @@ async function getShareableFlow (id, collection, req, res) {
         const gist = await gister.get(id)
         gist.flow = parseGistFlow(gist)
         gist.isShare = true
-        gist.minHeight = req.query.height || 450
+        gist.viewerHeight = parseInt(req.query.height) || 450
         res.send(mustache.render(templates.gistShare, gist, templates.partials))
     } catch (err) {
         // TODO: better error logging without the full stack trace
@@ -122,7 +122,6 @@ async function getFlow (id, collection, req, res) {
             throw err
         }
         gist.sessionuser = req.session.user
-        gist.csrfToken = req.csrfToken()
         gist.collection = collection
         gist.created_at_since = appUtils.formatDate(gist.created_at)
         gist.updated_at_since = appUtils.formatDate(gist.updated_at)
@@ -225,7 +224,7 @@ async function verifyOwner (req, res, next) {
     }
 }
 
-app.post('/flow/:id/tags', verifyOwner, async function (req, res) {
+app.post('/flow/:id/tags', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         await gister.updateTags(req.params.id, req.body.tags)
         res.status(200).end()
@@ -233,9 +232,9 @@ app.post('/flow/:id/tags', verifyOwner, async function (req, res) {
         console.log('Error updating tags:', err)
         res.status(200).end()
     }
-})
+}))
 
-app.post('/flow/:id/refresh', verifyOwner, async function (req, res) {
+app.post('/flow/:id/refresh', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         const result = await gister.refresh(req.params.id)
         if (result === null) {
@@ -254,9 +253,9 @@ app.post('/flow/:id/refresh', verifyOwner, async function (req, res) {
             res.status(405).send(err.toString())
         }
     }
-})
+}))
 
-app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), async function (req, res) {
+app.post('/flow/:id/rate', checkFlowId, appUtils.asyncHandler(async function (req, res) {
     const id = req.params.id
     let ccCookie = null
     try {
@@ -271,7 +270,7 @@ app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), async functio
         })
         res.end()
     } else if (ccCookie && ccCookie.level.includes('functionality')) {
-        const rateID = uuid.v4()
+        const rateID = crypto.randomUUID()
         res.cookie('rateID', rateID, { maxAge: 31556952000 })
         await ratings.rateThing(id, rateID, Number(req.body.rating))
         res.writeHead(303, {
@@ -284,9 +283,9 @@ app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), async functio
         })
         res.end()
     }
-})
+}))
 
-app.post('/flow/:id/delete', checkFlowId, appUtils.csrfProtection(), verifyOwner, async function (req, res) {
+app.post('/flow/:id/delete', checkFlowId, verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         await gister.remove(req.params.id)
         res.writeHead(303, {
@@ -296,7 +295,7 @@ app.post('/flow/:id/delete', checkFlowId, appUtils.csrfProtection(), verifyOwner
     } catch (err) {
         res.send(400, err).end()
     }
-})
+}))
 
 app.get('/add/flow', function (req, res) {
     if (!req.session.user) {

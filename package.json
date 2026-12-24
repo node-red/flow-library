@@ -3,36 +3,34 @@
     "version": "0.2.0",
     "scripts": {
         "test": "mocha test/**/*_spec.js --exit",
+        "lint": "eslint app.js default-settings.js config lib routes tasks test .github/scripts public/js/utils.js public/js/tags.js",
         "start": "node app.js",
         "nodemon": "nodemon --ext js,html --inspect=0.0.0.0:5858 --ignore data/ ./app.js",
         "dev": "npm run nodemon",
-        "docker": "docker-compose -f docker-compose.yml up --build"
+        "docker": "docker-compose -f docker-compose.yml rm -sfv node && docker-compose -f docker-compose.yml up --build"
     },
     "dependencies": {
-        "acorn": "8.12.1",
-        "acorn-walk": "8.3.4",
-        "aws-sdk": "2.1691.0",
-        "body-parser": "1.20.3",
-        "dompurify": "3.1.7",
-        "connect-mongo": "5.1.0",
+        "@aws-sdk/client-s3": "3.1197.0",
+        "@flowfuse/flow-renderer": "0.7.2",
+        "acorn": "8.19.2",
+        "acorn-walk": "8.3.5",
+        "body-parser": "1.20.9",
+        "connect-mongo": "6.0.0",
         "cookie-parser": "1.4.7",
-        "csurf": "1.11.0",
-        "express": "4.21.1",
-        "express-rate-limit": "7.4.1",
-        "express-session": "1.18.1",
-        "fs-extra": "11.2.0",
-        "jsdom": "25.0.1",
-        "marked": "14.1.2",
-        "mastodon": "1.2.2",
-        "mongodb": "6.9.0",
+        "dompurify": "3.5.2",
+        "express": "4.22.3",
+        "express-rate-limit": "7.5.1",
+        "express-session": "1.19.0",
+        "fs-extra": "11.4.1",
+        "jsdom": "31.3.0",
+        "marked": "14.1.4",
+        "mongodb": "7.10.1",
         "mustache": "4.2.0",
-        "node-red-dev": "^0.1.6",
-        "oauth": "0.10.0",
-        "request": "2.88.2",
-        "serve-static": "1.16.2",
-        "tar": "7.4.3",
-        "uuid": "10.0.0",
-        "validate-npm-package-name": "5.0.0"
+        "node-red-dev": "^0.2.1",
+        "oauth": "0.10.2",
+        "serve-static": "1.16.3",
+        "tar": "8.2.0",
+        "validate-npm-package-name": "5.0.1"
     },
     "devDependencies": {
         "eslint": "^8.48.0",
@@ -41,13 +39,13 @@
         "eslint-plugin-n": "^16.0.2",
         "eslint-plugin-no-only-tests": "^3.1.0",
         "eslint-plugin-promise": "^6.1.1",
-        "mocha": "8.2.1",
-        "nodemon": "2.0.20",
+        "mocha": "12.0.3",
+        "nodemon": "3.1.14",
         "should": "13.2.3",
         "sinon": "9.2.1",
         "vanilla-cookieconsent": "^2.8.8"
     },
     "engines": {
-        "node": "18"
+        "node": "^24.15.0"
     }
 }

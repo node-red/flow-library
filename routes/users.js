@@ -10,7 +10,7 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.get('/user/:username', async function (req, res) {
+app.get('/user/:username', appUtils.asyncHandler(async function (req, res) {
     const context = {}
     context.sessionuser = req.session.user
     context.username = req.params.username
@@ -29,9 +29,9 @@ app.get('/user/:username', async function (req, res) {
         }
     }
     res.send(mustache.render(templates.user, context, templates.partials))
-})
+}))
 
-app.get('/settings', appUtils.csrfProtection(), async function (req, res) {
+app.get('/settings', appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.writeHead(302, {
             Location: '/'
@@ -41,7 +41,6 @@ app.get('/settings', appUtils.csrfProtection(), async function (req, res) {
     }
     const context = {}
     context.sessionuser = req.session.user
-    context.csrfToken = req.csrfToken()
     const username = req.session.user.login
     try {
         context.user = await users.get(username)
@@ -50,9 +49,9 @@ app.get('/settings', appUtils.csrfProtection(), async function (req, res) {
         context.err = err
         res.send(mustache.render(templates.userSettings, context, templates.partials))
     }
-})
+}))
 
-app.post('/settings/github-refresh', appUtils.csrfProtection(), async function (req, res) {
+app.post('/settings/github-refresh', appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -71,8 +70,8 @@ app.post('/settings/github-refresh', appUtils.csrfProtection(), async function (
         })
         res.end()
     }
-})
-app.post('/settings/npm-remove', appUtils.csrfProtection(), async function (req, res) {
+}))
+app.post('/settings/npm-remove', appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -91,9 +90,9 @@ app.post('/settings/npm-remove', appUtils.csrfProtection(), async function (req,
         console.log('Error updating user: ' + err)
         res.status(400).end()
     }
-})
+}))
 
-app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) {
+app.post('/settings/npm-verify', function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -103,13 +102,18 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
     const options = {
         host: 'registry.npmjs.org',
         port: 443,
-        path: '/-/npm/v1/user',
+        path: '/-/whoami',
         method: 'get',
         headers: {
             Authorization: 'Bearer ' + token
         }
     }
+    const onError = function (e) {
+        console.log('problem with request: ' + e.message)
+        res.status(400).end()
+    }
     const request = https.request(options, function (response) {
+        response.on('error', onError)
         response.setEncoding('utf8')
         let data = ''
         response.on('data', function (chunk) {
@@ -117,9 +121,14 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
         })
         response.on('end', function () {
             if (/^application\/json/.test(response.headers['content-type'])) {
-                data = JSON.parse(data)
+                try {
+                    data = JSON.parse(data)
+                } catch (err) {
+                    console.log('Invalid response from npm: ' + err)
+                    data = null
+                }
             }
-            if (response.statusCode !== 200) {
+            if (response.statusCode !== 200 || !data?.username) {
                 res.writeHead(303, {
                     Location: '/settings#npm-verify=fail'
                 })
@@ -128,7 +137,7 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
             }
             users.get(username).then(function (user) {
                 user.npm_verified = true
-                user.npm_login = data.name
+                user.npm_login = data.username
                 return users.update(user)
             }).then(user => {
                 res.writeHead(303, {
@@ -142,10 +151,7 @@ app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) 
             })
         })
     })
-    request.on('error', function (e) {
-        console.log('problem with request: ' + e.message)
-        res.status(400).end()
-    })
+    request.on('error', onError)
     request.end()
 })
 

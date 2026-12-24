@@ -1,7 +1,7 @@
 {{>_header}}
-<div class="grid" style="background: none;">
+<div class="grid">
     <div class="col-1-12">&nbsp;</div>
-    <div class="col-10-12 thing-list-section" style="background: white; padding: 10px 50px;">
+    <div class="col-10-12 form-panel">
         <h2 class="pagetitle">Adding a node</h2>
         <p>Node-RED nodes are packaged as modules and published to
             the <a href="https://www.npmjs.com">public npm repository</a>.</p>
@@ -41,7 +41,6 @@
                 <span>Add your node to the Flow Library</span>
                 <p>Use this form to tell the Flow Library about your node.</p>
                     <form id="add-node" action="/add/node" method="POST">
-                        <input id="add-node-csrf" name="_csrf" type="hidden" value="{{csrfToken}}">
                         <input id="add-node-module" type="text" name="module" placeholder="Enter your npm module name here">
                         <div style="position:relative"><div id="add-node-error" class="dialog-warning"></div>&nbsp;</div>
                         <button type="button" class="btn-create" id="add-node-create"><span id="add-node-label">add node</span><img id="add-node-loader" class="loader" src="/images/loader.gif" /></button>
@@ -62,9 +61,8 @@
         height: 50px;
         text-align:center;
         line-height: 50px;
-        border-top-right-radius:15px;
-        border-bottom-left-radius:8px;
-        background: #aa4444;
+        border-radius: .75rem;
+        background: var(--primary);
         color: white;
         font-size: 40px;
         float: left;
@@ -107,8 +105,7 @@
             $("#add-node-create").addClass("submitted");
             $("#add-node-loader").show();
             var module = {
-                module: $("#add-node-module").val(),
-                _csrf: $("#add-node-csrf").val()
+                module: $("#add-node-module").val()
             };
             $.post("/add/node",module,function(data) {
                 window.location = data;

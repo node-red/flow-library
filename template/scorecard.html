@@ -18,26 +18,35 @@
         {{ #scorecard }}
         <div class="flowmeta">
             <h4>Package</h4>
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.P01}}{{>_scorecardResult}}{{/scorecard.P01}}
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">License:
-                    <span style="color: #aaa">
+                    <span style="color: var(--muted)">
                     {{#scorecard.P01.test}}{{scorecard.P01.license}}{{/scorecard.P01.test}}
                     {{^scorecard.P01.test}}Missing{{/scorecard.P01.test}}
                     </span>
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P01');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
-        <!--
-            <div class="flowinfo">Name matches repository: <a href="#" onclick="showRule('P02');"><i class="ruleinfo fa fa-info-circle"></i></a>
-                {{#scorecard.P02.test}}<i class="fa scorecard_true fa-check-square" aria-hidden="true" title="yes"></i>{{/scorecard.P02.test}}
-                {{^scorecard.P02.test}}<i class="fa scorecard_false fa-times-circle" aria-hidden="true" title="no"></i>{{/scorecard.P02.test}}
+            {{#scorecard.P02}}
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
+                <div style="width: 100px">
+                    {{#scorecard.P02}}{{>_scorecardResult}}{{/scorecard.P02}}
+                </div>
+                <div style="flex-grow:1;font-size:1.3em">Repository is for this package
+                    {{#scorecard.P02.name}}
+                        <div style="color: var(--muted); font-size: 0.8em">
+                            The repository is for <a href="/node/{{scorecard.P02.name}}" target="_blank">{{scorecard.P02.name}}</a>
+                        </div>
+                    {{/scorecard.P02.name}}
+                </div>
+                <div style="font-size: 1.3em"><a href="#" onclick="showRule('P02');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
-        -->
+            {{/scorecard.P02}}
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.P03}}{{>_scorecardResult}}{{/scorecard.P03}}
                 </div>
@@ -45,7 +54,7 @@
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P03');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.P04}}{{>_scorecardResult}}{{/scorecard.P04}}
                 </div>
@@ -53,7 +62,7 @@
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P04');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.P05}}{{>_scorecardResult}}{{/scorecard.P05}}
                 </div>
@@ -61,56 +70,44 @@
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P05');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.P06}}{{>_scorecardResult}}{{/scorecard.P06}}
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Supported Node-RED Version:
-                    <span style="color: #aaa">
-                    {{#scorecard.P06.test}}{{scorecard.P06.versions}}{{/scorecard.P06.test}}
-                    {{^scorecard.P06.test}}Missing{{/scorecard.P06.test}}
+                    <span style="color: var(--muted)">
+                    {{#scorecard.P06.version}}{{scorecard.P06.version}}{{/scorecard.P06.version}}
+                    {{^scorecard.P06.version}}{{scorecard.P06.versions}}{{^scorecard.P06.versions}}Missing{{/scorecard.P06.versions}}{{/scorecard.P06.version}}
                     </span>
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P06');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.P07}}{{>_scorecardResult}}{{/scorecard.P07}}
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Node.js Version:
-                    <span style="color: #aaa">
+                    <span style="color: var(--muted)">
                         {{scorecard.P07.version}}{{^scorecard.P07.version}}Missing{{/scorecard.P07.version}}                      
                     </span>
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P07');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
-
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
-                <div style="width: 100px">
-                    {{#scorecard.P08}}{{>_scorecardResult}}{{/scorecard.P08}}
-                </div>
-                <div style="flex-grow:1;font-size:1.3em">Package uses a unique name
-                    {{#scorecard.P08.similar}}
-                        <span style="color: #aaa">{{scorecard.P08.similar}}</span>
-                    {{/scorecard.P08.similar}}
-                </div>
-                <div style="font-size: 1.3em"><a href="#" onclick="showRule('P08');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
-            </div>
         </div>
         <div class="flowmeta">
             <h4>Nodes</h4>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.N01}}{{>_scorecardResult}}{{/scorecard.N01}}
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Nodes have unique names
                     {{^scorecard.N01.test}}
-                        <div style="color: #aaa; font-size: 0.8em">
-                            <div style="color:#666">The following modules contain nodes using the same types as this module:</div>
+                        <div style="color: var(--muted); font-size: 0.8em">
+                            <div style="color:var(--text)">The following modules contain nodes using the same types as this module:</div>
 
-                        {{#scorecard.N01.nodes}} <a href="/node/{{.}}" target="_blank" style="white-space: nowrap; padding: 2px 8px; border-radius: 10px; background: #eee">{{.}}</a> {{/scorecard.N01.nodes}}
+                        {{#scorecard.N01.nodes}} <a href="/node/{{.}}" target="_blank" style="white-space: nowrap; padding: 2px 8px; border-radius: 10px; background: var(--tint)">{{.}}</a> {{/scorecard.N01.nodes}}
                         </div>
                     {{/scorecard.N01.test}}
                 </div>
@@ -123,7 +120,7 @@
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Nodes have examples
                     {{#scorecard.N02.test}}
-                        <div style="color: #aaa; font-size: 0.8em">
+                        <div style="color: var(--muted); font-size: 0.8em">
                         {{#scorecard.N02.nodes}} {{.}}, {{/scorecard.N02.nodes}}
                         </div>
                     {{/scorecard.N02.test}}
@@ -134,25 +131,30 @@
         <div class="flowmeta">
             <h4>Dependencies</h4>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.D01}}{{>_scorecardResult}}{{/scorecard.D01}}
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Number of Dependencies:
-                    <span style="color: #aaa;">
-                    {{scorecard.D01.total}}
+                    <span style="color: var(--muted);">
+                    {{scorecard.D01.total}}{{#scorecard.D01.installed}} (installs {{scorecard.D01.installed}} packages in total){{/scorecard.D01.installed}}
                     </span>
+                    {{#scorecard.D01.nodeRed.length}}
+                    <div style="color: var(--muted);font-size: 0.8em">
+                        Node-RED should not be a dependency: {{scorecard.D01.nodeRed}}
+                    </div>
+                    {{/scorecard.D01.nodeRed.length}}
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('D01');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
 
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 2px solid #ccc;">
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
                     {{#scorecard.D02}}{{>_scorecardResult}}{{/scorecard.D02}}
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Check for Incompatible packages
                     {{^scorecard.D02.test}}
-                    <div style="color: #aaa;font-size: 0.8em">
+                    <div style="color: var(--muted);font-size: 0.8em">
                         {{#scorecard.D02.packages}} {{.}}, {{/scorecard.D02.packages}}
                     </div>
                     {{/scorecard.D02.test}}
@@ -164,7 +166,16 @@
                 <div style="width: 100px">
                     {{#scorecard.D03}}{{>_scorecardResult}}{{/scorecard.D03}}
                 </div>
-                <div style="flex-grow:1;font-size:1.3em">Dependencies use latest versions</div>
+                <div style="flex-grow:1;font-size:1.3em">
+                    {{! Scorecards that include P08 are from when D03 looked for newer versions }}
+                    {{#scorecard.P08}}Dependencies use latest versions{{/scorecard.P08}}
+                    {{^scorecard.P08}}No deprecated or vulnerable dependencies{{/scorecard.P08}}
+                    {{^scorecard.D03}}<span style="color: var(--muted)">Not checked</span>{{/scorecard.D03}}
+                    <div style="color: var(--muted);font-size: 0.8em">
+                        {{#scorecard.D03.deprecated.length}}<div>Deprecated: {{scorecard.D03.deprecated}}</div>{{/scorecard.D03.deprecated.length}}
+                        {{#scorecard.D03.vulnerable.length}}<div>Known vulnerabilities: {{scorecard.D03.vulnerable}}</div>{{/scorecard.D03.vulnerable.length}}
+                    </div>
+                </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('D03');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
         </div>

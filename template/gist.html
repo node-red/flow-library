@@ -24,7 +24,6 @@
           <div class="flowmeta">
             <h4>Actions</h4>
             <form id="form-rate" action="/flow/{{_id}}/rate" method="POST">
-                <input name="_csrf" type="hidden" value="{{csrfToken}}">
                 <input name="rating" type="hidden">
                 <div class="flowinfo">Rate: <span id="set-stars"></span></div>
             </form>
@@ -139,7 +138,6 @@ $(function() {
         evt.preventDefault();
         var dialog = $('<div class="dialog-shade"><div class="dialog">'+
                 '<form action="/flow/{{id}}/delete" method="POST">'+
-                '<input name="_csrf" type="hidden" value="{{csrfToken}}">'+
             '<h4>Are you sure you want to remove this flow?</h4>'+
             '<p>It will be removed from the library, but your GitHub Gist will not be affected.'+
             '<div class="dialog-buttons"><button type="button" onclick="return closeDialog();">Cancel</button><button type="submit">Delete</button></div>'+

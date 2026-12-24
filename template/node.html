@@ -66,7 +66,6 @@
           <div class="flowmeta">
             <h4>Actions</h4>
             <form id="form-rate" action="/node/{{_id}}/rate" method="POST">
-                <input name="_csrf" type="hidden" value="{{csrfToken}}">
                 <input name="rating" type="hidden">
                 <div class="flowinfo">Rate: <span id="set-stars"></span></div>
             </form>
@@ -76,14 +75,13 @@
             <hr>
             <div style="text-align: right;" class="flowinfo">
                 <form id="request-refresh" action="/node/{{_id}}/refresh" method="POST">
-                    <input id="refresh-csrf" name="_csrf" type="hidden" value="{{csrfToken}}">
-                    <button id="refresh-button" type="button" class="user-profile-action" style="background: none; color: #aa6767"><span id="refresh-node-label">check for update</span><img id="refresh-node-loader" class="loader" src="/images/loader.gif" /></button>
+                    <button id="refresh-button" type="button" class="user-profile-action" style="background: none"><span id="refresh-node-label">check for update</span><img id="refresh-node-loader" class="loader" src="/images/loader.gif" /></button>
                     <div id="refresh-node-error" class="dialog-warning" style="position:relative"></div>
                 </form>
                 {{#isAdmin}}
-                    <button id="remove-button" type="submit" class="user-profile-action" style="background: none; color: #aa6767"><span id="remove-node-label">remove from library</span><img id="remove-node-loader" class="loader" src="/images/loader.gif" /></button>
+                    <div><button id="remove-button" type="submit" class="user-profile-action" style="background: none"><span id="remove-node-label">remove from library</span><img id="remove-node-loader" class="loader" src="/images/loader.gif" /></button></div>
                     <div id="remove-node-error" class="dialog-warning" style="position:relative"></div>
-                    <button id="deprecated-button" type="submit" class="user-profile-action" style="background: none; color: #aa6767"><span id="deprecate-node-label">deprecate module</span><img id="deprecate-node-loader" class="loader" src="/images/loader.gif" /></button>
+                    <div><button id="deprecated-button" type="submit" class="user-profile-action" style="background: none"><span id="deprecate-node-label">deprecate module</span><img id="deprecate-node-loader" class="loader" src="/images/loader.gif" /></button></div>
                 {{/isAdmin}}
             </div>
             {{/sessionuser}}
@@ -132,7 +130,6 @@
 <div class="dialog-shade dialog-fixed" id="report-node-shade">
     <div class="dialog" id="report-node-dialog">
         <form action="/node/{{_id}}/report" method="POST">
-            <input name="_csrf" type="hidden" value="{{csrfToken}}">
         <h4>Report this module</h4>
         <p>If you have a concern about the contents of this module, please let us know.
             For example, if you believe it contains unsuitable or inappropriate material.</p>
@@ -151,7 +148,6 @@
 <div class="dialog-shade dialog-fixed" id="edit-node-category-shade">
     <div class="dialog" id="edit-node-category">
         <form action="/node/{{_id}}/category" method="POST">
-            <input name="_csrf" type="hidden" value="{{csrfToken}}">
             <h4>Update node categories</h4>
             <ul style="list-style-type: none">
                 {{#allCategories}}<li><label style="cursor: pointer"><input type="checkbox" name="category" {{#selected}}checked{{/selected}} value="{{_id}}">{{name}}</label></li>{{/allCategories}}
@@ -166,7 +162,6 @@
 <div class="dialog-shade dialog-fixed" id="edit-node-deprecation-shade">
     <div class="dialog" id="edit-node-deprecation">
         <form action="/node/{{_id}}/deprecate" method="POST">
-            <input name="_csrf" type="hidden" value="{{csrfToken}}">
             <h4>Update deprecation details</h4>
             <p><input id="node-deprecated-cb" type="checkbox" name="deprecated" {{#deprecated}}checked{{/deprecated}}><label for="node-deprecated-cb">Mark as deprecated</label></p>
             <p><textarea name="message" id="message">{{ deprecatedMessage }}</textarea></p>
@@ -214,8 +209,7 @@
             $("#refresh-button").addClass("submitted");
             $("#refresh-node-loader").show();
             var module = {
-                _csrf: $("#refresh-csrf").val(),
-                module: "{{{_id}}}"
+                module: "{{_id}}"
             };
             $.post("/add/node",module,function(data) {
                 window.location = data;
@@ -245,7 +239,7 @@
                 $("#remove-button").addClass("submitted");
                 $("#remove-node-loader").show();
                 $.ajax({
-                    url: window.location.pathname + '?_csrf={{csrfToken}}',
+                    url: window.location.pathname,
                     type: 'DELETE',
                     success: function(data) {
                         window.location = '/';

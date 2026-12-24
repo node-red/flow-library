@@ -149,6 +149,10 @@ h4,
 h5 {
     margin-left: 0;
 }
+/* long web addresses in readmes would otherwise make the page scroll sideways */
+.docs-content {
+    overflow-wrap: break-word;
+}
 .docs-content > h2 {
     font-size: 1.65rem;
 }

@@ -1110,69 +1110,40 @@ a:hover .gistbox-footer {
 .flowviewer {
     position: relative;
 }
-.flowviewer svg {
-    --red-ui-view-grid-color: #eee;
-    --red-ui-view-border: 1px solid #bbbbbb;
-    --red-ui-node-border: #999;
-    --red-ui-node-background-default: #eee;
-    --red-ui-node-icon-background-color-fill: black;
-    --red-ui-node-icon-background-color-opacity: 0.1;
-    --red-ui-node-label-color: #333;
-    --red-ui-node-port-background: #d9d9d9;
-    --red-ui-link-color: #999;
+.flow-renderer {
+    height: 450px;
+}
+.flow-renderer .red-ui-workspace-chart {
     background-color: white;
-    min-height: 450px;
-    border: var(--red-ui-view-border);
-    border-radius: 3px;
-    position: relative;
 }
-
-.flowviewer svg {
-    width: 100%;
-    height: 100%;
-    min-height: 450px;
-    margin: auto;
-    display: block;
-    border-radius: 2px;
-}
-
-.flowviewer svg {
-    cursor: move;
+.flow-renderer .red-ui-workspace-chart svg {
     cursor: grab;
 }
-
-.flowviewer .dragging {
+.flow-renderer .dragging svg {
     cursor: grabbing;
 }
-
-.flowviewer-tabs {
-    display: flex;
+/* fit tabs to their names, and shorten the names when there are many */
+.flowviewer .flow-renderer .red-ui-tab {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    text-overflow: ellipsis;
 }
-.flowviewer-tab {
-    padding: 6px 12px;
+.flowviewer .flow-renderer.flow-renderer-failed {
+    height: auto;
+    font-style: italic;
+}
+.flowviewer-share-details {
+    display: block;
     box-sizing: border-box;
-    display: inline-block;
-    border: 1px solid #bbbbbb;
-    border-right: none;
-    background-color: #f0f0f0;
-    max-width: 200px;
-    width: 14%;
+    height: 30px;
+    padding: 5px;
+    font-size: 0.8em;
+    line-height: 20px;
+    text-align: right;
     overflow: hidden;
     white-space: nowrap;
-    position: relative;
-    margin-top: -1px;
-    transition: 0.2s background-color;
-}
-.flowviewer-tab.active {
-    background-color: white;
-    border-top-color: white;
-}
-.flowviewer-tab:hover {
-    cursor: pointer;
-    background-color: white;
-}
-.flowviewer-tab:last-child {
-    border-right: 1px solid #bbbbbb;
+    text-overflow: ellipsis;
 }
 
 .flowviewer-note {

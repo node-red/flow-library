@@ -645,6 +645,31 @@ input[type="text"].gist-filter-input {
     padding: 0 1rem;
     border-radius: 0.625rem;
 }
+/* the keyboard shortcut, shown until the box is in use */
+.search-shortcut {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    display: none;
+    gap: 3px;
+    padding: 0 6px;
+    border-radius: 0.25rem;
+    background: var(--line);
+    color: var(--text);
+    font-size: 0.75rem;
+    line-height: 1.75;
+    pointer-events: none;
+}
+.search-shortcut,
+.search-shortcut kbd {
+    font-family: inherit;
+}
+@media (min-width: 50rem) and (hover: hover) {
+    .gist-filter-input:placeholder-shown:not(:focus) + .search-shortcut {
+        display: flex;
+    }
+}
 .npm-token-form input[type="text"] {
     padding: 0.5rem 0.75rem;
 }

@@ -5,6 +5,23 @@
             <span class="toolbar-search">
                 <div class="gist-filter" style="flex-grow:1;">
                     <input autocomplete="off" id="filter-term" name="term" class="gist-filter-input" type="text" value="{{query.term}}" placeholder="Search library"/>
+                    <kbd class="search-shortcut" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></kbd>
+                    <script>
+                        (function() {
+                            // Cmd-K on Apple devices, where Ctrl-K already edits text, and Ctrl-K elsewhere
+                            var isApple = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform);
+                            var search = $("#filter-term");
+                            if (isApple) { $(".search-shortcut kbd").first().text("\u2318"); }
+                            search.attr("aria-keyshortcuts", isApple ? "Meta+K" : "Control+K");
+                            $(document).on("keydown", function(evt) {
+                                var modifier = isApple ? evt.metaKey && !evt.ctrlKey : evt.ctrlKey && !evt.metaKey;
+                                if (!modifier || evt.altKey || evt.shiftKey || String(evt.key).toLowerCase() !== "k") { return; }
+                                if ($(".dialog-shade:visible, .rulemodal:visible").length) { return; }
+                                evt.preventDefault();
+                                search.focus().select();
+                            });
+                        })();
+                    </script>
                     <span class="filter-term-spinner"></span>
                     {{^fullsearch}}
                     <div class="filter-results">

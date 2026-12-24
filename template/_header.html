@@ -25,33 +25,43 @@
 	<title>Library - Node-RED</title>
 {{/pageTitle}}
 
-	<link href='//fonts.googleapis.com/css?family=Roboto+Slab:400' rel='stylesheet' type='text/css'>
-	<link href='//fonts.googleapis.com/css?family=Ubuntu+Mono' rel='stylesheet' type='text/css'>
+	<script>
+		// Set the theme before the page is drawn: the visitor's choice, or their system setting
+		(function () {
+			var theme
+			try { theme = localStorage.getItem('theme') } catch (err) {}
+			if (theme !== 'light' && theme !== 'dark') {
+				theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+			}
+			document.documentElement.dataset.theme = theme
+		})()
+	</script>
 	<link href="/css/style.min.css?d=20201113" rel="stylesheet" media="screen">
 	<link href="/css/library.css?d=20201113" rel="stylesheet" media="screen">
 	<link href="/font-awesome/css/font-awesome.min.css" rel="stylesheet" media="screen">
 	<link href="/css/cc.css?d=20201113" rel="stylesheet" media="screen">
+	<link href="/css/theme.css?d=20261224" rel="stylesheet">
 	<script src="/jquery/js/jquery-1.9.1.js"></script>
 	<script src="/jquery/js/jquery-ui-1.10.3.custom.min.js"></script>
     <script src="/js/utils.js"></script>
 	<script src="/js/cc.min.js"></script>
 </head>
-<body>
-<div class="header">
-    <div class="header-content">
-		<div class="brand"><a href="/">Node-RED</a></div>
-        <ul class="navigation">
-            <li><a href="https://nodered.org">home</a></li>
-			<li><a href="https://nodered.org/about">about</a></li>
-            <li><a href="https://nodered.org/blog">blog</a></li>
-            <li><a href="https://nodered.org/docs/">documentation</a></li>
-			<li><a href="https://discourse.nodered.org/">forum</a></li>
-            <li class="current"><a href="/">flows</a></li>
-            <li><a href="https://github.com/node-red">github</a></li>
-        </ul>
-		<a href="#" class="menu"><i class="icon-menu"></i></a>
+<body{{#landing}} class="landing"{{/landing}}>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="wordmark" href="https://nodered.org"><img src="/node-red-icon.svg" alt="" width="28" height="28">Node-RED</a>
+        <nav class="navigation" aria-label="Site">
+            <a href="https://nodered.org/docs/">Docs</a>
+            <a href="https://nodered.org/blog">Blog</a>
+            <a href="https://nodered.org/about">About</a>
+            <a href="https://discourse.nodered.org/">Forum</a>
+            <a href="/" aria-current="page">Flows</a>
+            <a href="https://github.com/node-red" aria-label="GitHub"><i class="icon-github"></i></a>
+        </nav>
+        <button type="button" class="theme-toggle" aria-label="Dark theme" aria-pressed="false"><i class="fa fa-sun-o"></i><i class="fa fa-moon-o"></i></button>
+        <button type="button" class="menu" aria-label="Menu" aria-expanded="false"><i class="icon-menu"></i></button>
     </div>
-</div>
+</header>
 <div class="library">
 {{>_cookies}}
 {{>_toolbar}}

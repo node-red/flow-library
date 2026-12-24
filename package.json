@@ -7,7 +7,7 @@
         "start": "node app.js",
         "nodemon": "nodemon --ext js,html --inspect=0.0.0.0:5858 --ignore data/ ./app.js",
         "dev": "npm run nodemon",
-        "docker": "docker-compose -f docker-compose.yml up --build"
+        "docker": "docker-compose -f docker-compose.yml rm -sfv node && docker-compose -f docker-compose.yml up --build"
     },
     "dependencies": {
         "@aws-sdk/client-s3": "3.1197.0",

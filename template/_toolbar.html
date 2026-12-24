@@ -29,7 +29,7 @@
                     </div>
                     <script>
                         $(".filter-results").on('mousedown', function(evt) { evt.stopPropagation(); });
-                        $("#filter-term").keyup(utils.debounce(function() {
+                        $("#filter-term").on("input", utils.debounce(function() {
                             if ($("#filter-term").val().trim() === "") {
                                 $(".filter-term-spinner").hide();
                                 $(".filter-results").hide();

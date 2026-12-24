@@ -1,0 +1,41 @@
+name: Deploy
+
+# DigitalOcean deploys the live site whenever the production branch is updated.
+# 'released' does not include drafts or pre-releases.
+on:
+  release:
+    types: [released]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    name: 'Merge release to production'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Check the release is from main
+        run: |
+          sha=$(gh api "repos/$REPO/commits/tags/$TAG" --jq .sha)
+          status=$(gh api "repos/$REPO/compare/main...$sha" --jq .status)
+          if [ "$status" != "identical" ] && [ "$status" != "behind" ]; then
+            echo "::error::$TAG is not on the main branch, so has not been deployed"
+            exit 1
+          fi
+          echo "RELEASE_SHA=$sha" >> "$GITHUB_ENV"
+      - name: Merge to production
+        # This fails, without changing anything, if there are conflicts
+        run: |
+          merged=$(gh api "repos/$REPO/merges" -f base=production -f head="$RELEASE_SHA" -f commit_message="Deploy $TAG" --jq .sha)
+          if [ -n "$merged" ]; then
+            echo "Merged $TAG to production as $merged" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::production already includes $TAG, so there is nothing to deploy"
+          fi

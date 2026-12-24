@@ -878,6 +878,13 @@ p.gistdescription {
     background: var(--type);
     margin-right: 0.4rem;
 }
+.gistbox-placeholder {
+    --type: var(--control);
+}
+.gistbox-placeholder > a {
+    border-style: dashed;
+    border-color: var(--control);
+}
 .gistbox-placeholder .gistbox-owner:before {
     content: none;
 }

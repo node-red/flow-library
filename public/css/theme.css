@@ -61,8 +61,9 @@
     --collection: #b37812;
     --collection-tint: #f6ead0;
     --collection-ink: #6b470a;
-    --pass: #2c5a2a;
-    --warn: #8a5a08;
+    --pass: #1e8537;
+    --warn: #a96300;
+    --fail: #d62828;
     --wordmark: #8f0000;
     --menu-button: var(--canvas);
     --menu-button-open: #d9d2c7;
@@ -96,6 +97,7 @@
     --collection-ink: #f5d9a0;
     --pass: #7cb87a;
     --warn: #e0a63a;
+    --fail: #e0574c;
     --wordmark: #f7b3aa;
     --menu-button: var(--ink);
     --menu-button-open: var(--text);
@@ -1137,7 +1139,7 @@ ul.flow-tags li:hover {
     color: var(--warn);
 }
 .scorecard_fail {
-    color: var(--accent);
+    color: var(--fail);
 }
 .ruleinfo {
     color: var(--muted);

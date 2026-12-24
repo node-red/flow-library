@@ -51,9 +51,18 @@
 </footer>
 <script>
   $(function() {
-    $(".menu").click(function() {
-        var open = $(".navigation").toggleClass("open").hasClass("open");
-        $(this).attr("aria-expanded", String(open));
+    function showMenu(open) {
+        $(".navigation").toggleClass("open", open);
+        $(".menu").attr("aria-expanded", String(open));
+    }
+    $(".menu").click(function() { showMenu(!$(".navigation").hasClass("open")); });
+    $(document).on("mousedown", function(evt) {
+        if (!$(evt.target).closest(".navigation, .menu").length) { showMenu(false); }
+    }).on("keydown", function(evt) {
+        if (evt.key === "Escape" && $(".navigation").hasClass("open")) {
+            showMenu(false);
+            $(".menu").focus();
+        }
     });
 
     var root = document.documentElement;
@@ -69,6 +78,13 @@
         var theme = root.dataset.theme === "dark" ? "light" : "dark";
         try { localStorage.setItem("theme", theme) } catch (err) {}
         showTheme(theme);
+    });
+    // Follow the system setting until the visitor has chosen a theme
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    systemDark.addEventListener("change", function() {
+        var chosen;
+        try { chosen = localStorage.getItem("theme") } catch (err) {}
+        if (chosen !== "light" && chosen !== "dark") { showTheme(systemDark.matches ? "dark" : "light"); }
     });
   });
 </script>

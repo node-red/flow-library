@@ -63,6 +63,11 @@
     --collection-ink: #6b470a;
     --pass: #2c5a2a;
     --warn: #8a5a08;
+    --wordmark: #8f0000;
+    --menu-button: var(--canvas);
+    --menu-button-open: #d9d2c7;
+    --menu-icon: #1f1b18;
+    --header-shadow: 0px 8px 4px #00000008, 0px 5px 2px #00000008, 0px 3px 2px #0000000f, 0px 1px 1px #0000000f;
 }
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -91,6 +96,10 @@
     --collection-ink: #f5d9a0;
     --pass: #7cb87a;
     --warn: #e0a63a;
+    --wordmark: #f7b3aa;
+    --menu-button: var(--ink);
+    --menu-button-open: var(--text);
+    --header-shadow: 0px 8px 4px #00000014, 0px 5px 2px #00000014, 0px 3px 2px #0000001f, 0px 1px 1px #00000026;
 }
 
 /* ---- Page and text ---- */
@@ -217,90 +226,189 @@ hr {
     padding: 0 1.5rem;
 }
 
-/* ---- Site header ---- */
+/* ---- Site header: the same sizes and breakpoint as nodered.org ---- */
+html {
+    scroll-padding-top: 5.5rem;
+}
 .site-header {
     background: var(--canvas);
     border-bottom: 1px solid var(--line);
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 30;
 }
+[data-theme="dark"] .site-header {
+    border-bottom-color: var(--canvas);
+}
 .site-header-inner {
-    max-width: 75rem;
+    max-width: 90rem;
     width: 100%;
     box-sizing: border-box;
     margin: auto;
     padding: 0 1.5rem;
-    height: 4rem;
+    height: calc(4rem - 1px);
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    justify-content: space-between;
 }
 .wordmark {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     font:
-        400 1.25rem "Roboto Slab",
+        400 1.5rem/1.75 "Roboto Slab",
         serif;
-    color: var(--ink);
+    color: var(--wordmark);
+    white-space: nowrap;
 }
 .wordmark:hover {
     text-decoration: none;
-    color: var(--ink);
+    color: var(--wordmark);
 }
-.navigation {
-    margin-left: auto;
+.site-header svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+}
+.navigation,
+.site-links,
+.site-links nav {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
 }
-.navigation a {
+.navigation,
+.site-links {
+    gap: 1rem;
+}
+.site-links::after {
+    content: "";
+    height: 2rem;
+    border-right: 1px solid var(--control);
+}
+[data-theme="dark"] .site-links::after {
+    border-right-color: var(--line);
+}
+.site-links nav {
+    gap: 1.25rem;
+    margin-right: 0.5rem;
+}
+.site-links nav a {
     color: var(--text);
     font-size: 0.875rem;
     font-weight: 500;
 }
-.navigation a:hover,
-.navigation a[aria-current] {
+.site-links nav a:hover,
+.site-links nav a[aria-current] {
     color: var(--ink);
     text-decoration: none;
 }
-.navigation a[aria-current] {
-    font-weight: 700;
+.site-links .github {
+    margin: -0.5rem;
+    padding: 0.5rem;
+    color: var(--wordmark);
 }
-.navigation i {
-    font-size: 1.25rem;
+.site-links .github:hover {
+    color: var(--ink);
 }
 .theme-toggle,
 .menu {
-    width: 2.25rem;
-    height: 2.25rem;
     margin: 0;
-    padding: 0;
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 0.5rem;
-    background: none;
-    color: var(--text);
-    font-size: 1.125rem;
     cursor: pointer;
 }
 .theme-toggle {
     display: flex;
-    margin-right: -0.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--text);
 }
-.theme-toggle:hover,
-.menu:hover {
+.theme-toggle:hover {
     background: var(--tint);
     color: var(--ink);
 }
+.theme-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
 .menu {
     display: none;
-    font-size: 1.25rem;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: var(--menu-button);
+    color: var(--menu-icon);
+    box-shadow: var(--header-shadow);
 }
-[data-theme="dark"] .theme-toggle .fa-sun-o,
-[data-theme="light"] .theme-toggle .fa-moon-o {
+.menu[aria-expanded="true"] {
+    background: var(--menu-button-open);
+    box-shadow: none;
+}
+[data-theme="dark"] .icon-light,
+[data-theme="light"] .icon-dark,
+.menu[aria-expanded="true"] .open-menu,
+.menu[aria-expanded="false"] .close-menu {
     display: none;
+}
+@media (max-width: 49.99rem) {
+    html {
+        scroll-padding-top: 5rem;
+    }
+    .site-header-inner {
+        padding: 0 1rem;
+        height: calc(3.5rem - 1px);
+    }
+    .site-header .wordmark {
+        font-size: 1.25rem;
+    }
+    .site-header .wordmark img {
+        width: 2rem;
+        height: 2rem;
+    }
+    .menu {
+        display: flex;
+    }
+    .navigation {
+        display: none;
+        position: absolute;
+        inset: 3.5rem 0 auto;
+        max-height: calc(100vh - 3.5rem);
+        overflow-y: auto;
+        box-sizing: border-box;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        padding: 1.25rem 1rem 1.5rem;
+        background: var(--canvas);
+        border-bottom: 1px solid var(--line);
+        box-shadow: var(--header-shadow);
+    }
+    .navigation.open {
+        display: flex;
+    }
+    .site-links {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .site-links::after {
+        display: none;
+    }
+    .site-links nav {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        width: 100%;
+        margin: 0;
+    }
+    .site-links nav a {
+        font-size: 1.125rem;
+        line-height: 1.75;
+    }
 }
 
 /* ---- Site footer: dark in both themes ---- */
@@ -1273,32 +1381,6 @@ li.tag-input input[type="text"] {
     }
 }
 @media (max-width: 767px) {
-    .site-header-inner {
-        padding: 0 1rem;
-        gap: 0.5rem;
-    }
-    .navigation {
-        display: none;
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 4rem;
-        background: var(--canvas);
-        border-bottom: 1px solid var(--line);
-        padding: 1rem 1.5rem;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .navigation.open {
-        display: flex;
-    }
-    .theme-toggle {
-        margin: 0 0 0 auto;
-    }
-    .menu {
-        display: flex;
-        margin-right: -0.5rem;
-    }
     .grid,
     .library .grid {
         padding-left: 1rem !important;

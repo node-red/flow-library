@@ -1,12 +1,18 @@
 <h4>Minimum Node-RED version</h4>
 <h5>Requirements</h5>
-<p>Within the <code>node-red</code> section of the package.json file the developer SHOULD indicate the minimum supported version. This must satisfy at least one of the current <code>latest</code> or <code>maintenance</code> tagged releases.</p>
+<p>Within the <code>node-red</code> section of the package.json file the developer SHOULD indicate the minimum supported version.</p>
+<ul>
+<li>The check fails if no version is declared, or it is not a valid version range.</li>
+<li>The check warns if the range sets a maximum version, for example <code>&lt;5.0.0</code>, <code>^4.0.0</code> or <code>4.x</code>.</li>
+<li>Any other version range passes.</li>
+</ul>
 <p>eg</p>
 <pre><code>&quot;node-red&quot;  : {
     &quot;version&quot;: &quot;&gt;=2.0.0&quot;,
 }</code></pre>
 <h5>Reason</h5>
 <p>This is so that users can identify nodes that rely on new features in latest versions of Node-RED.</p>
+<p>Setting a maximum version means the package has to be updated before it can be used with a new release of Node-RED, even if nothing it relies on has changed.</p>
 <h5>Reference</h5>
 <p><a href="https://nodered.org/docs/creating-nodes/packaging#packagejson">https://nodered.org/docs/creating-nodes/packaging#packagejson</a></p>
 

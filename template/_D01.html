@@ -1,12 +1,14 @@
 <h4>Number of Dependencies</h4>
 <h5>Requirements</h5>
-<p>The tool will check the number of dependencies in the package.json and warn if there are more than six.
-devDependencies are not counted.</p>
+<p>The tool will warn if:</p>
+<ul>
+<li><code>node-red</code>, or any <code>@node-red/*</code> package, is listed in <code>dependencies</code>, or</li>
+<li>installing the package would install more than 200 packages in total, including the dependencies of its dependencies.</li>
+</ul>
+<p>devDependencies are not counted.</p>
 <h5>Reason</h5>
-<p>95% of all published Node-RED modules had less than six dependencies when tested (Oct 2021).
-Occasionally packages include a large number of unused dependencies, including the <code>node-red</code> package itself!
-This isn't meant to be a hard limit, just a warning to check that everything in your dependencies list is indeed needed. Some packages may have
- a legitimate reason to have a lot of dependencies and this can be noted in the README</p>
+<p>Node-RED is already there when a node is installed. Listing it as a dependency installs a second copy. If you need it for development or testing, add it to <code>devDependencies</code>.</p>
+<p>A large number of packages takes longer to install and uses more storage, which matters on small devices. 200 was chosen as about 95% of published Node-RED modules install fewer than that (sampled Dec 2026).</p>
+<p>This isn't meant to be a hard limit, just a warning to check that everything in your dependencies list is indeed needed. It is recognised that some packages may have a legitimate reason to install a lot of packages and this can be noted in the README.</p>
 <h5>Reference</h5>
 <p><a href="https://docs.npmjs.com/cli/v7/configuring-npm/package-json#dependencies">https://docs.npmjs.com/cli/v7/configuring-npm/package-json#dependencies</a></p>
-

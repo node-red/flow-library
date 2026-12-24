@@ -30,12 +30,21 @@
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P01');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
-        <!--
-            <div class="flowinfo">Name matches repository: <a href="#" onclick="showRule('P02');"><i class="ruleinfo fa fa-info-circle"></i></a>
-                {{#scorecard.P02.test}}<i class="fa scorecard_true fa-check-square" aria-hidden="true" title="yes"></i>{{/scorecard.P02.test}}
-                {{^scorecard.P02.test}}<i class="fa scorecard_false fa-times-circle" aria-hidden="true" title="no"></i>{{/scorecard.P02.test}}
+            {{#scorecard.P02}}
+            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
+                <div style="width: 100px">
+                    {{#scorecard.P02}}{{>_scorecardResult}}{{/scorecard.P02}}
+                </div>
+                <div style="flex-grow:1;font-size:1.3em">Repository is for this package
+                    {{#scorecard.P02.name}}
+                        <div style="color: var(--muted); font-size: 0.8em">
+                            The repository is for <a href="/node/{{scorecard.P02.name}}" target="_blank">{{scorecard.P02.name}}</a>
+                        </div>
+                    {{/scorecard.P02.name}}
+                </div>
+                <div style="font-size: 1.3em"><a href="#" onclick="showRule('P02');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
-        -->
+            {{/scorecard.P02}}
 
             <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
                 <div style="width: 100px">
@@ -67,8 +76,8 @@
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Supported Node-RED Version:
                     <span style="color: var(--muted)">
-                    {{#scorecard.P06.test}}{{scorecard.P06.versions}}{{/scorecard.P06.test}}
-                    {{^scorecard.P06.test}}Missing{{/scorecard.P06.test}}
+                    {{#scorecard.P06.version}}{{scorecard.P06.version}}{{/scorecard.P06.version}}
+                    {{^scorecard.P06.version}}{{scorecard.P06.versions}}{{^scorecard.P06.versions}}Missing{{/scorecard.P06.versions}}{{/scorecard.P06.version}}
                     </span>
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P06');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
@@ -84,18 +93,6 @@
                     </span>
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('P07');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
-            </div>
-
-            <div style="display:flex; align-items: center; padding:15px; border-bottom: 1px solid var(--line);">
-                <div style="width: 100px">
-                    {{#scorecard.P08}}{{>_scorecardResult}}{{/scorecard.P08}}
-                </div>
-                <div style="flex-grow:1;font-size:1.3em">Package uses a unique name
-                    {{#scorecard.P08.similar}}
-                        <span style="color: var(--muted)">{{scorecard.P08.similar}}</span>
-                    {{/scorecard.P08.similar}}
-                </div>
-                <div style="font-size: 1.3em"><a href="#" onclick="showRule('P08');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
         </div>
         <div class="flowmeta">
@@ -140,8 +137,13 @@
                 </div>
                 <div style="flex-grow:1;font-size:1.3em">Number of Dependencies:
                     <span style="color: var(--muted);">
-                    {{scorecard.D01.total}}
+                    {{scorecard.D01.total}}{{#scorecard.D01.installed}} (installs {{scorecard.D01.installed}} packages in total){{/scorecard.D01.installed}}
                     </span>
+                    {{#scorecard.D01.nodeRed.length}}
+                    <div style="color: var(--muted);font-size: 0.8em">
+                        Node-RED should not be a dependency: {{scorecard.D01.nodeRed}}
+                    </div>
+                    {{/scorecard.D01.nodeRed.length}}
                 </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('D01');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
@@ -164,7 +166,16 @@
                 <div style="width: 100px">
                     {{#scorecard.D03}}{{>_scorecardResult}}{{/scorecard.D03}}
                 </div>
-                <div style="flex-grow:1;font-size:1.3em">Dependencies use latest versions</div>
+                <div style="flex-grow:1;font-size:1.3em">
+                    {{! Scorecards that include P08 are from when D03 looked for newer versions }}
+                    {{#scorecard.P08}}Dependencies use latest versions{{/scorecard.P08}}
+                    {{^scorecard.P08}}No deprecated or vulnerable dependencies{{/scorecard.P08}}
+                    {{^scorecard.D03}}<span style="color: var(--muted)">Not checked</span>{{/scorecard.D03}}
+                    <div style="color: var(--muted);font-size: 0.8em">
+                        {{#scorecard.D03.deprecated.length}}<div>Deprecated: {{scorecard.D03.deprecated}}</div>{{/scorecard.D03.deprecated.length}}
+                        {{#scorecard.D03.vulnerable.length}}<div>Known vulnerabilities: {{scorecard.D03.vulnerable}}</div>{{/scorecard.D03.vulnerable.length}}
+                    </div>
+                </div>
                 <div style="font-size: 1.3em"><a href="#" onclick="showRule('D03');"><i class="ruleinfo fa fa-info-circle"></i></a></div>
             </div>
         </div>

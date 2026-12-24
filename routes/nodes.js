@@ -144,20 +144,20 @@ async function getNode (id, scope, collection, req, res) {
             let rawUrl
             let repoUrl
             if ((m = /git@github.com:(.*)\.git$/.exec(repo))) {
-                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/master/'
-                repoUrl = 'https://github.com/' + m[1] + '/blob/master/'
+                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/HEAD/'
+                repoUrl = 'https://github.com/' + m[1] + '/blob/HEAD/'
                 m = null
             } else if ((m = /https:\/\/github.com\/(.*)\.git/.exec(repo))) {
-                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/master/'
-                repoUrl = 'https://github.com/' + m[1] + '/blob/master/'
+                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/HEAD/'
+                repoUrl = 'https://github.com/' + m[1] + '/blob/HEAD/'
                 m = null
             } else if ((m = /https:\/\/github.com\/(.*)/.exec(repo))) {
-                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/master/'
-                repoUrl = 'https://github.com/' + m[1] + '/blob/master/'
+                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/HEAD/'
+                repoUrl = 'https://github.com/' + m[1] + '/blob/HEAD/'
                 m = null
             } else if ((m = /git:\/\/github.com\/(.*)\.git$/.exec(repo))) {
-                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/master/'
-                repoUrl = 'https://github.com/' + m[1] + '/blob/master/'
+                rawUrl = 'https://raw.githubusercontent.com/' + m[1] + '/HEAD/'
+                repoUrl = 'https://github.com/' + m[1] + '/blob/HEAD/'
                 m = null
             }
             const re = /(<img .*?src="(.*?)")/gi

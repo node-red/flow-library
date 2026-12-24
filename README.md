@@ -66,3 +66,11 @@ NR_AWS_ACCESS_KEY_ID
 NR_AWS_SECRET_ACCESS_KEY
 NR_AWS_REGION
 ```
+
+## Deploying
+
+The live site is deployed from the `production` branch by DigitalOcean.
+
+To deploy, [create a release](https://github.com/node-red/flow-library/releases/new)
+with a new tag on the `main` branch. The `Deploy` workflow then merges that tag to
+`production`. Drafts and pre-releases are not deployed.

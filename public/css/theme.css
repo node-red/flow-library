@@ -1244,6 +1244,9 @@ span.username {
 .form-panel {
     padding: 0;
 }
+.library .grid.add-form {
+    padding-bottom: 3rem;
+}
 .add-form p {
     color: var(--muted);
 }

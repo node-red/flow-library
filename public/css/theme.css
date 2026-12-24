@@ -986,7 +986,7 @@ p.gistdescription {
     clip-path: inset(0 -100vmax);
 }
 .landing .hero-grid + .thing-list-section,
-.landing form + .thing-list-section {
+.landing form + .grid.thing-list-section {
     padding-top: 2.25rem;
 }
 .landing .hero-grid + .thing-list-section:before {

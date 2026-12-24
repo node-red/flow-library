@@ -46,6 +46,7 @@ const limiter = rateLimit({
     }
 
     app.use('/', serveStatic(path.join(__dirname, 'public')))
+    app.use('/js/flow-renderer', serveStatic(path.join(__dirname, 'node_modules/@flowfuse/flow-renderer')))
     if (process.env.FLOW_ENV !== 'PRODUCTION') {
         app.use('*', function (req, res, next) {
             console.log('>', req.url)

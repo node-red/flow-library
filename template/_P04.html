@@ -1,8 +1,13 @@
 <h4>Naming</h4>
 <h5>Requirements</h5>
-<p>New packages published to npm after 1st December 2021 should use a scoped name, they may then use any value in their package name eg <code>@devname/acme-node-red</code></p>
-<p>Packages first published before this date can use unscoped names, however when the package name starts with <code>node-red</code> (or <code>nodered</code> then it MUST use <code>node-red-contrib</code></p>
-<p>The following names would be allowed:
+<p>New packages published to npm on or after 31st January 2022 should use a scoped name, they may then use any value in their package name eg <code>@devname/acme-node-red</code></p>
+<p>Packages first published before this date can use unscoped names, however when the package name starts with <code>node-red</code> (or <code>nodered</code>) then it MUST use <code>node-red-contrib</code></p>
+<ul>
+<li>The check fails if an unscoped name starts with <code>node-red</code> or <code>nodered</code> without using <code>node-red-contrib</code>, whenever it was published.</li>
+<li>The check warns if a new package uses any other unscoped name.</li>
+</ul>
+<p>The date a package was first published comes from npm. If the date cannot be found, the package is treated as published before this date.</p>
+<p>For packages first published before this date, the following names would be allowed:
 <code>node-red-contrib-acme</code>
 <code>nodered-contrib-acme</code>
 <code>acme-nodered</code></p>

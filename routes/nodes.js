@@ -13,6 +13,7 @@ const events = require('../lib/events')
 const npmModules = require('../lib/modules')
 const npmNodes = require('../lib/nodes')
 const ratings = require('../lib/ratings')
+const { getResults } = require('../lib/scorecardResults')
 const templates = require('../lib/templates')
 const appUtils = require('../lib/utils')
 
@@ -455,21 +456,9 @@ function prepareScorecard (node) {
             fail: 0,
             warn: 0
         }
-        for (const [rule, result] of Object.entries(node.scorecard)) {
-            if (rule !== 'package') {
-                if (result.test) {
-                    result.pass = true
-                    summary.pass++
-                } else {
-                    if (['P01', 'P04', 'P05', 'D02'].includes(rule)) {
-                        result.fail = true
-                        summary.fail++
-                    } else {
-                        result.warn = true
-                        summary.warn++
-                    }
-                }
-            }
+        for (const [rule, result] of Object.entries(getResults(node.scorecard))) {
+            node.scorecard[rule][result] = true
+            summary[result]++
         }
         node.scorecard.summary = summary
     }

@@ -1155,23 +1155,36 @@ ul.flow-tags li:hover {
 .palette_label {
     font-family: Helvetica, Arial, sans-serif;
 }
-.flowviewer svg {
-    --red-ui-view-grid-color: var(--line);
+.flowviewer .flow-renderer {
     --red-ui-view-border: 1px solid var(--control);
-    --red-ui-link-color: var(--wire);
-    background-color: var(--surface);
-    border-radius: 0.5rem;
 }
-.flowviewer .grid-line {
+/* its icons are black images */
+[data-theme="dark"] .flowviewer .flow-renderer .toolbar {
+    filter: invert(1);
+}
+.flowviewer .flow-renderer .red-ui-workspace-chart {
+    background-color: var(--surface);
+}
+.flowviewer #grid path {
     stroke: var(--line);
 }
-.flowviewer-tab {
+.flowviewer .flow-renderer .red-ui-tab {
     background: var(--tint);
     border-color: var(--control);
+    color: var(--text);
 }
-.flowviewer-tab.active,
-.flowviewer-tab:hover {
+.flowviewer .flow-renderer .red-ui-tab.active,
+.flowviewer .flow-renderer .red-ui-tab:hover {
     background: var(--surface);
+}
+.flowviewer .flow-renderer .red-ui-tab.active {
+    border-bottom-color: var(--surface);
+    color: var(--ink);
+}
+.flowviewer .flow-renderer pre.red-ui-workspace-source {
+    box-sizing: border-box;
+    margin: 0;
+    background: var(--tint);
 }
 .deprecated-notice,
 .warning-box,

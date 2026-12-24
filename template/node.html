@@ -75,13 +75,13 @@
             <hr>
             <div style="text-align: right;" class="flowinfo">
                 <form id="request-refresh" action="/node/{{_id}}/refresh" method="POST">
-                    <button id="refresh-button" type="button" class="user-profile-action" style="background: none; color: #aa6767"><span id="refresh-node-label">check for update</span><img id="refresh-node-loader" class="loader" src="/images/loader.gif" /></button>
+                    <button id="refresh-button" type="button" class="user-profile-action" style="background: none"><span id="refresh-node-label">check for update</span><img id="refresh-node-loader" class="loader" src="/images/loader.gif" /></button>
                     <div id="refresh-node-error" class="dialog-warning" style="position:relative"></div>
                 </form>
                 {{#isAdmin}}
-                    <button id="remove-button" type="submit" class="user-profile-action" style="background: none; color: #aa6767"><span id="remove-node-label">remove from library</span><img id="remove-node-loader" class="loader" src="/images/loader.gif" /></button>
+                    <div><button id="remove-button" type="submit" class="user-profile-action" style="background: none"><span id="remove-node-label">remove from library</span><img id="remove-node-loader" class="loader" src="/images/loader.gif" /></button></div>
                     <div id="remove-node-error" class="dialog-warning" style="position:relative"></div>
-                    <button id="deprecated-button" type="submit" class="user-profile-action" style="background: none; color: #aa6767"><span id="deprecate-node-label">deprecate module</span><img id="deprecate-node-loader" class="loader" src="/images/loader.gif" /></button>
+                    <div><button id="deprecated-button" type="submit" class="user-profile-action" style="background: none"><span id="deprecate-node-label">deprecate module</span><img id="deprecate-node-loader" class="loader" src="/images/loader.gif" /></button></div>
                 {{/isAdmin}}
             </div>
             {{/sessionuser}}

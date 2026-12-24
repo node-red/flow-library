@@ -1,7 +1,7 @@
 {{>_header}}
-  <div class="grid add-form" style="background: none; position:relative">
+  <div class="grid add-form" style="position:relative">
    <div class="col-1-12">&nbsp;</div>
-   <div class="col-10-12 thing-list-section" style="background: white; padding: 10px 50px;">
+   <div class="col-10-12 form-panel">
        <h2 class="pagetitle">{{#category}}Edit a category{{/category}}{{^category}}Add a category{{/category}}</h2>
 
        <h4 class="add-flow-label"><label for="add-flow-title">Title</label></h4>
@@ -14,7 +14,7 @@
        <p>This uses <a href="http://github.github.com/github-flavored-markdown/">GitHub Flavoured Markdown</a>
        for formatting. Use the <i>preview</i> tab to see how it looks.</p>
        <div class="add-category-description-warning dialog-warning">The description must be at least 30 characters long</div>
-       <div style="padding-top: 10px;border: 1px solid #fff; position: relative;">
+       <div style="padding-top: 10px;position: relative;">
            <textarea id="add-flow-desc">{{ category.description }}</textarea>
            <div id="add-flow-desc-md"></div>
            <div class="add-flow-desc-buttons"><a href="#" class="active" id="add-flow-desc-edit">edit</a><a href="#" class="inactive" id="add-flow-desc-preview">preview</a></div>

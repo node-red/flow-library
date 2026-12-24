@@ -45,6 +45,7 @@ app.use(function (req, res, next) {
 })
 app.get('/', appUtils.asyncHandler(async function (req, res) {
     const context = {}
+    context.landing = true
     context.categories = await categories.getAll()
     context.sessionuser = req.session.user
     context.isAdmin = req.session.user?.isAdmin

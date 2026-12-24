@@ -4,7 +4,7 @@
 </div>
 {{>_footer}}
 <script>
-    $("#filter-term").keyup(utils.debounce(function() {
+    $("#filter-term").on("input", utils.debounce(function() {
         $(".filter-term-spinner").show();
     }, function() {
         $('input[name="page"]').val("");

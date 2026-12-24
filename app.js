@@ -45,6 +45,8 @@ const limiter = rateLimit({
         app.use(bodyParser.urlencoded({ extended: true }))
     }
 
+    // The fonts never change, so browsers can keep them rather than check on every page
+    app.use('/fonts', serveStatic(path.join(__dirname, 'public/fonts'), { maxAge: '1y', immutable: true }))
     app.use('/', serveStatic(path.join(__dirname, 'public')))
     app.use('/js/flow-renderer', serveStatic(path.join(__dirname, 'node_modules/@flowfuse/flow-renderer')))
     if (process.env.FLOW_ENV !== 'PRODUCTION') {

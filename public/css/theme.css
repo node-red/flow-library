@@ -3,36 +3,70 @@
  * library.css, and overrides their colours, fonts and shapes. The colours are
  * those of the website's workbench.css; keep the two in step.
  */
+/*
+ * font-display: optional never swaps a font after the text has been drawn: if
+ * it isn't ready in time, that page view keeps the fallback. _header.html
+ * preloads the ones every page needs, so they normally are ready. The files
+ * are cached for a year (see app.js), so rename one if its contents change.
+ */
 @font-face {
     font-family: "Schibsted Grotesk";
     src: url(/fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");
     font-weight: 400 900;
-    font-display: swap;
+    font-display: optional;
 }
 @font-face {
     font-family: "Schibsted Grotesk";
     src: url(/fonts/schibsted-grotesk-latin-wght-italic.woff2) format("woff2");
     font-weight: 400 900;
     font-style: italic;
-    font-display: swap;
+    font-display: optional;
 }
 @font-face {
     font-family: "Geist Mono";
     src: url(/fonts/geist-mono-latin-400-normal.woff2) format("woff2");
     font-weight: 400;
-    font-display: swap;
+    font-display: optional;
 }
 @font-face {
     font-family: "Geist Mono";
     src: url(/fonts/geist-mono-latin-500-normal.woff2) format("woff2");
     font-weight: 500;
-    font-display: swap;
+    font-display: optional;
 }
 @font-face {
     font-family: "Roboto Slab";
     src: url(/fonts/roboto-slab-latin-wght-normal.woff2) format("woff2");
     font-weight: 100 900;
-    font-display: swap;
+    font-display: optional;
+}
+/* System fonts resized to match the ones above; same values as nodered.org */
+@font-face {
+    font-family: "Schibsted Grotesk fallback";
+    src: local("Arial");
+    font-weight: 100 900;
+    size-adjust: 104.4907%;
+    ascent-override: 93.4593%;
+    descent-override: 24.6733%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Geist Mono fallback";
+    src: local("Courier New");
+    font-weight: 100 900;
+    size-adjust: 99.9837%;
+    ascent-override: 100.5164%;
+    descent-override: 29.5048%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Roboto Slab fallback";
+    src: local("Times New Roman");
+    font-weight: 100 900;
+    size-adjust: 116.8269%;
+    ascent-override: 89.6926%;
+    descent-override: 23.1964%;
+    line-gap-override: 0%;
 }
 
 :root {
@@ -108,7 +142,7 @@
 body {
     background: var(--canvas);
     color: var(--text);
-    font-family: "Schibsted Grotesk", sans-serif;
+    font-family: "Schibsted Grotesk", "Schibsted Grotesk fallback", sans-serif;
     line-height: 1.6;
     display: flex;
     flex-direction: column;
@@ -169,7 +203,7 @@ code,
 .code,
 .flow,
 #add-flow-flow {
-    font-family: "Geist Mono", monospace;
+    font-family: "Geist Mono", "Geist Mono fallback", monospace;
     font-size: 0.86em;
 }
 code,
@@ -262,7 +296,7 @@ html {
     align-items: center;
     gap: 0.75rem;
     font:
-        400 1.5rem/1.75 "Roboto Slab",
+        400 1.5rem/1.75 "Roboto Slab", "Roboto Slab fallback",
         serif;
     color: var(--wordmark);
     white-space: nowrap;
@@ -491,7 +525,7 @@ html {
     margin: 0 0 0.75rem;
 }
 .legal-links span {
-    font-family: "Geist Mono", monospace;
+    font-family: "Geist Mono", "Geist Mono fallback", monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     margin-right: 0.75rem;
@@ -1053,7 +1087,7 @@ h1.flow-title {
 }
 .flow-version {
     font:
-        400 1rem "Geist Mono",
+        400 1rem "Geist Mono", "Geist Mono fallback",
         monospace;
     color: var(--muted);
     letter-spacing: 0;

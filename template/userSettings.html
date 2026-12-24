@@ -11,7 +11,6 @@
 <div class="grid thing-list-section user-profile-section ">
     <div class="col-2-12 docs-content"><h4>GitHub</h4>
         <form action="/settings/github-refresh" method="POST">
-            <input name="_csrf" type="hidden" value="{{csrfToken}}">
             <button type="submit" class="user-profile-action" href="">refresh</button>
         </form>
     </div>
@@ -29,7 +28,6 @@
     <div class="col-2-12 docs-content"><h4>NPM</h4>
 {{#user.npm_verified}}
         <form action="/settings/npm-remove" method="POST">
-            <input name="_csrf" type="hidden" value="{{csrfToken}}">
             <button type="submit" class="user-profile-action" href="">remove</button>
         </form>
 {{/user.npm_verified}}
@@ -50,7 +48,6 @@ identify what nodes you've published to npm.</p>
     <li>Once you have connected your npm user account you can delete the token from your npm profile.</li>
 </ol>
 <form class="npm-token-form" action="/settings/npm-verify" method="POST" autocomplete="off">
-    <input name="_csrf" type="hidden" value="{{csrfToken}}">
     <input type="text" name="token" id="npm-token" placeholder="npm token" class="npm-token-input">
     <button class="user-profile-action" type="submit">verify</button>
     <div class="npm-verify-fail">Failed to verify npm token</div>

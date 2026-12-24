@@ -1,4 +1,4 @@
-FROM node:18-alpine AS base
+FROM node:24-alpine AS base
 
 # set working directory
 WORKDIR /flow-library
@@ -7,7 +7,7 @@ WORKDIR /flow-library
 RUN apk add --no-cache git
 
 # copy project file
-COPY ./package.json ./
-RUN npm install
+COPY ./package.json ./package-lock.json ./
+RUN npm ci
 COPY . .
 CMD npm run dev

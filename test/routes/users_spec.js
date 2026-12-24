@@ -3,14 +3,12 @@ const { EventEmitter } = require('events')
 const https = require('https')
 const { PassThrough } = require('stream')
 
-const cookieParser = require('cookie-parser')
 const express = require('express')
 // eslint-disable-next-line no-unused-vars
 const should = require('should')
 const sinon = require('sinon')
 
 const users = require('../../lib/users')
-const appUtils = require('../../lib/utils')
 const userRoutes = require('../../routes/users')
 
 const sandbox = sinon.createSandbox()
@@ -18,25 +16,17 @@ const sandbox = sinon.createSandbox()
 describe('npm verification', function () {
     let server
     let baseUrl
-    let headers
 
     before(async function () {
         const app = express()
-        app.use(cookieParser())
         app.use(express.urlencoded({ extended: true }))
         app.use((req, res, next) => {
             req.session = { accessToken: 'token', user: { login: 'github-user' } }
             next()
         })
-        app.get('/csrf', appUtils.csrfProtection(), (req, res) => res.send(req.csrfToken()))
         app.use(userRoutes)
         await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve) })
         baseUrl = `http://127.0.0.1:${server.address().port}`
-        const response = await fetch(`${baseUrl}/csrf`)
-        headers = {
-            cookie: response.headers.get('set-cookie').split(';')[0],
-            'csrf-token': await response.text()
-        }
     })
 
     beforeEach(function () {
@@ -71,7 +61,6 @@ describe('npm verification', function () {
         const response = await fetch(`${baseUrl}/settings/npm-verify`, {
             method: 'POST',
             redirect: 'manual',
-            headers,
             body: new URLSearchParams({ token: 'npm-token' })
         })
         return response.headers.get('location')

@@ -56,6 +56,26 @@ describe('api routes', function () {
         should(handledError).be.null()
     })
 
+    Object.entries({
+        full: ['', ['_id', 'description', 'keywords'], ['readme', 'versions', 'flow', 'scorecard']],
+        summary: ['?view=summary', ['_id', 'summary'], ['description', 'readme', 'versions', 'flow', 'scorecard']]
+    }).forEach(([name, [query, included, excluded]]) => {
+        it(`GET /api/v1/search only asks for the fields in the ${name} view`, async function () {
+            const cursor = { toArray: async () => [{ _id: 'abc' }] }
+            cursor.sort = cursor.skip = cursor.limit = () => cursor
+            db.flows.find.returns(cursor)
+            db.flows.countDocuments = async () => 1
+            const response = await fetch(`${baseUrl}/api/v1/search${query}`)
+            should(await response.json()).eql({ count: 1, things: [{ _id: 'abc' }] })
+
+            // The driver silently ignores the fields if they are not under 'projection'
+            const options = db.flows.find.firstCall.args[1]
+            Object.keys(options).should.eql(['projection'])
+            options.projection.should.have.properties(included)
+            options.projection.should.not.have.any.properties(excluded)
+        })
+    })
+
     it('GET /api/v1/search passes database errors to the error handler', async function () {
         db.flows.find.returns({ toArray: async () => { throw new Error('db error') } })
         const response = await fetch(`${baseUrl}/api/v1/search?collection=any`)

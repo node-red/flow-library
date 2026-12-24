@@ -1,7 +1,7 @@
+const crypto = require('crypto')
+
 const express = require('express')
 const mustache = require('mustache')
-
-const uuid = require('uuid')
 
 const collections = require('../lib/collections')
 const gister = require('../lib/gists')
@@ -12,7 +12,7 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.post('/flow', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/flow', appUtils.asyncHandler(async function (req, res) {
     if (req.session.accessToken) {
         const gistPost = {
             description: req.body.title,
@@ -47,9 +47,9 @@ const checkFlowId = (req, res, next) => {
     }
 }
 
-app.get('/flow/:id', checkFlowId, appUtils.csrfProtection(), appUtils.asyncHandler((req, res) => getFlow(req.params.id, null, req, res)))
-app.get('/flow/:id/share', checkFlowId, appUtils.csrfProtection(), appUtils.asyncHandler((req, res) => getShareableFlow(req.params.id, null, req, res)))
-app.get('/flow/:id/in/:collection', checkFlowId, appUtils.csrfProtection(), appUtils.asyncHandler((req, res) => getFlow(req.params.id, req.params.collection, req, res)))
+app.get('/flow/:id', checkFlowId, appUtils.asyncHandler((req, res) => getFlow(req.params.id, null, req, res)))
+app.get('/flow/:id/share', checkFlowId, appUtils.asyncHandler((req, res) => getShareableFlow(req.params.id, null, req, res)))
+app.get('/flow/:id/in/:collection', checkFlowId, appUtils.asyncHandler((req, res) => getFlow(req.params.id, req.params.collection, req, res)))
 
 function parseGistFlow (gist) {
     if (!gist.flow) {
@@ -122,7 +122,6 @@ async function getFlow (id, collection, req, res) {
             throw err
         }
         gist.sessionuser = req.session.user
-        gist.csrfToken = req.csrfToken()
         gist.collection = collection
         gist.created_at_since = appUtils.formatDate(gist.created_at)
         gist.updated_at_since = appUtils.formatDate(gist.updated_at)
@@ -225,7 +224,7 @@ async function verifyOwner (req, res, next) {
     }
 }
 
-app.post('/flow/:id/tags', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/flow/:id/tags', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         await gister.updateTags(req.params.id, req.body.tags)
         res.status(200).end()
@@ -235,7 +234,7 @@ app.post('/flow/:id/tags', appUtils.csrfProtection(), verifyOwner, appUtils.asyn
     }
 }))
 
-app.post('/flow/:id/refresh', appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/flow/:id/refresh', verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         const result = await gister.refresh(req.params.id)
         if (result === null) {
@@ -256,7 +255,7 @@ app.post('/flow/:id/refresh', appUtils.csrfProtection(), verifyOwner, appUtils.a
     }
 }))
 
-app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/flow/:id/rate', checkFlowId, appUtils.asyncHandler(async function (req, res) {
     const id = req.params.id
     let ccCookie = null
     try {
@@ -271,7 +270,7 @@ app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), appUtils.asyn
         })
         res.end()
     } else if (ccCookie && ccCookie.level.includes('functionality')) {
-        const rateID = uuid.v4()
+        const rateID = crypto.randomUUID()
         res.cookie('rateID', rateID, { maxAge: 31556952000 })
         await ratings.rateThing(id, rateID, Number(req.body.rating))
         res.writeHead(303, {
@@ -286,7 +285,7 @@ app.post('/flow/:id/rate', checkFlowId, appUtils.csrfProtection(), appUtils.asyn
     }
 }))
 
-app.post('/flow/:id/delete', checkFlowId, appUtils.csrfProtection(), verifyOwner, appUtils.asyncHandler(async function (req, res) {
+app.post('/flow/:id/delete', checkFlowId, verifyOwner, appUtils.asyncHandler(async function (req, res) {
     try {
         await gister.remove(req.params.id)
         res.writeHead(303, {
@@ -298,12 +297,11 @@ app.post('/flow/:id/delete', checkFlowId, appUtils.csrfProtection(), verifyOwner
     }
 }))
 
-app.get('/add/flow', appUtils.csrfProtection(), function (req, res) {
+app.get('/add/flow', function (req, res) {
     if (!req.session.user) {
         return res.redirect('/add')
     }
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     res.send(mustache.render(templates.addFlow, context, templates.partials))
 })

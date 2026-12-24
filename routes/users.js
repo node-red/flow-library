@@ -10,9 +10,8 @@ const appUtils = require('../lib/utils')
 
 const app = express()
 
-app.get('/user/:username', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/user/:username', appUtils.asyncHandler(async function (req, res) {
     const context = {}
-    context.csrfToken = req.csrfToken()
     context.sessionuser = req.session.user
     context.username = req.params.username
     context.query = {
@@ -32,7 +31,7 @@ app.get('/user/:username', appUtils.csrfProtection(), appUtils.asyncHandler(asyn
     res.send(mustache.render(templates.user, context, templates.partials))
 }))
 
-app.get('/settings', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.get('/settings', appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.writeHead(302, {
             Location: '/'
@@ -42,7 +41,6 @@ app.get('/settings', appUtils.csrfProtection(), appUtils.asyncHandler(async func
     }
     const context = {}
     context.sessionuser = req.session.user
-    context.csrfToken = req.csrfToken()
     const username = req.session.user.login
     try {
         context.user = await users.get(username)
@@ -53,7 +51,7 @@ app.get('/settings', appUtils.csrfProtection(), appUtils.asyncHandler(async func
     }
 }))
 
-app.post('/settings/github-refresh', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/settings/github-refresh', appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -73,7 +71,7 @@ app.post('/settings/github-refresh', appUtils.csrfProtection(), appUtils.asyncHa
         res.end()
     }
 }))
-app.post('/settings/npm-remove', appUtils.csrfProtection(), appUtils.asyncHandler(async function (req, res) {
+app.post('/settings/npm-remove', appUtils.asyncHandler(async function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return
@@ -94,7 +92,7 @@ app.post('/settings/npm-remove', appUtils.csrfProtection(), appUtils.asyncHandle
     }
 }))
 
-app.post('/settings/npm-verify', appUtils.csrfProtection(), function (req, res) {
+app.post('/settings/npm-verify', function (req, res) {
     if (!req.session.accessToken) {
         res.status(401).end()
         return

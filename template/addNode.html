@@ -41,7 +41,6 @@
                 <span>Add your node to the Flow Library</span>
                 <p>Use this form to tell the Flow Library about your node.</p>
                     <form id="add-node" action="/add/node" method="POST">
-                        <input id="add-node-csrf" name="_csrf" type="hidden" value="{{csrfToken}}">
                         <input id="add-node-module" type="text" name="module" placeholder="Enter your npm module name here">
                         <div style="position:relative"><div id="add-node-error" class="dialog-warning"></div>&nbsp;</div>
                         <button type="button" class="btn-create" id="add-node-create"><span id="add-node-label">add node</span><img id="add-node-loader" class="loader" src="/images/loader.gif" /></button>
@@ -107,8 +106,7 @@
             $("#add-node-create").addClass("submitted");
             $("#add-node-loader").show();
             var module = {
-                module: $("#add-node-module").val(),
-                _csrf: $("#add-node-csrf").val()
+                module: $("#add-node-module").val()
             };
             $.post("/add/node",module,function(data) {
                 window.location = data;

@@ -1,21 +1,15 @@
 /* eslint-disable n/no-unpublished-require */
-const cookieParser = require('cookie-parser')
+const http = require('http')
+
 const express = require('express')
-const { JSDOM } = require('jsdom')
-// eslint-disable-next-line no-unused-vars
 const should = require('should')
 const sinon = require('sinon')
 
-const settings = require('../../config')
-const categories = require('../../lib/categories')
-const collections = require('../../lib/collections')
-const db = require('../../lib/db')
-const gists = require('../../lib/gists')
-const appUtils = require('../../lib/utils')
-const view = require('../../lib/view')
+const { rejectCrossOrigin } = require('../../lib/csrf')
 
 const sandbox = sinon.createSandbox()
 
+// In the order they are added by app.js
 const routes = ['index', 'auth', 'flows', 'nodes', 'admin', 'users', 'api', 'collections', 'categories']
     .map(name => require('../../routes/' + name))
 
@@ -23,130 +17,130 @@ const routes = ['index', 'auth', 'flows', 'nodes', 'admin', 'users', 'api', 'col
 const EXEMPT = ['POST /api/types']
 
 describe('CSRF protection', function () {
-    let server
-    let baseUrl
-    let originalUsers
-
-    before(async function () {
-        const app = express()
-        app.use(cookieParser())
-        app.use(express.urlencoded({ extended: true }))
-        app.use((req, res, next) => {
-            req.session = { accessToken: 'token', user: { login: 'test-admin' } }
-            next()
-        })
-        routes.forEach(route => app.use(route))
-        app.use((err, req, res, next) => {
-            res.status(err.code === 'EBADCSRFTOKEN' ? 403 : 500).send(err.code || err.toString())
-        })
-        await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve) })
-        baseUrl = `http://127.0.0.1:${server.address().port}`
-    })
-
     beforeEach(function () {
-        originalUsers = db.users
-        db.users = { find: () => ({ toArray: async () => [] }) }
-        sandbox.stub(settings, 'admins').value(['test-admin'])
-        sandbox.stub(view, 'getTypeCounts').resolves({})
-        sandbox.stub(categories, 'getAll').resolves([])
-        sandbox.stub(categories, 'get').resolves({ _id: 'cat', name: 'cat', summary: '', description: '' })
-        sandbox.stub(categories, 'create').resolves('cat')
-        sandbox.stub(collections, 'get').resolves({ _id: 'abc', gitOwners: ['test-admin'] })
-        sandbox.stub(collections, 'create').resolves('abc')
-        sandbox.stub(collections, 'addItem').resolves('abc')
-        sandbox.stub(gists, 'create').resolves('abc')
-        sandbox.stub(gists, 'updateTags').resolves()
-        sandbox.stub(gists, 'refresh').resolves('abc')
+        sandbox.stub(console, 'log')
     })
 
     afterEach(function () {
-        db.users = originalUsers
         sandbox.restore()
     })
 
-    after(function (done) {
-        server.close(done)
-        // fetch keeps connections alive, which would otherwise block the close
-        server.closeAllConnections()
-    })
+    describe('rejectCrossOrigin', function () {
+        function isAllowed (headers, method = 'POST', path = '/flow') {
+            headers = { host: 'flows.example.com', ...headers }
+            const res = { status: sinon.stub().returnsThis(), send: sinon.stub() }
+            const next = sinon.stub()
+            rejectCrossOrigin({ method, path, url: path, get: name => headers[name] }, res, next)
+            if (next.called) {
+                sinon.assert.notCalled(res.send)
+                return true
+            }
+            sinon.assert.calledOnceWithExactly(res.status, 403)
+            sinon.assert.calledOnce(res.send)
+            return false
+        }
 
-    it('is applied to every route that modifies something', function () {
-        const unprotected = []
-        let count = 0
-        routes.forEach(app => {
-            app._router.stack.filter(layer => layer.route).forEach(({ route }) => {
-                Object.keys(route.methods).filter(method => !['get', 'head'].includes(method)).forEach(method => {
-                    count++
-                    if (!route.stack.some(layer => layer.handle === appUtils.csrfProtection())) {
-                        unprotected.push(`${method.toUpperCase()} ${route.path}`)
-                    }
-                })
+        const tests = [
+            ['a page on this site', { 'sec-fetch-site': 'same-origin' }, true],
+            ['the user directly', { 'sec-fetch-site': 'none' }, true],
+            ['another site', { 'sec-fetch-site': 'cross-site' }, false],
+            ['another subdomain', { 'sec-fetch-site': 'same-site' }, false],
+            ['another site, whatever the origin', { 'sec-fetch-site': 'cross-site', origin: 'https://flows.example.com' }, false],
+            ['an older browser on this site', { origin: 'https://flows.example.com' }, true],
+            ['an older browser on another site', { origin: 'https://example.org' }, false],
+            ['an older browser on another subdomain', { origin: 'https://other.example.com' }, false],
+            ['an older browser on another port', { origin: 'https://flows.example.com:8443' }, false],
+            ['an older browser with a hidden origin', { origin: 'null' }, false],
+            ['something that is not a browser', {}, true]
+        ]
+        tests.forEach(([name, headers, allowed]) => {
+            it(`${allowed ? 'allows' : 'rejects'} a request from ${name}`, function () {
+                isAllowed(headers).should.equal(allowed)
             })
         })
-        count.should.be.above(20)
-        unprotected.should.eql(EXEMPT)
+
+        it('allows links from other sites', function () {
+            isAllowed({ 'sec-fetch-site': 'cross-site' }, 'GET').should.be.true()
+            isAllowed({ 'sec-fetch-site': 'cross-site' }, 'HEAD').should.be.true()
+        })
+
+        it('rejects every other method', function () {
+            ['POST', 'PUT', 'DELETE', 'PATCH'].forEach(method => {
+                isAllowed({ 'sec-fetch-site': 'cross-site' }, method).should.be.false()
+            })
+        })
     })
 
-    async function getPage (path) {
-        const response = await fetch(baseUrl + path)
-        response.status.should.equal(200)
-        const html = await response.text()
-        const scripts = [...new JSDOM(html).window.document.querySelectorAll('script')].map(e => e.textContent).join('\n')
-        return {
-            cookie: response.headers.get('set-cookie').split(';')[0],
-            toolbarToken: /var csrfToken = "([^"]+)"/.exec(scripts)?.[1],
-            formToken: /_csrf(?::| =) '([^']+)'/.exec(scripts)?.[1]
+    describe('routes', function () {
+        let server
+        let reached
+
+        before(async function () {
+            const app = express()
+            // Only requests that are not rejected get as far as using the session
+            app.use((req, res, next) => {
+                Object.defineProperty(req, 'session', {
+                    get () {
+                        reached = true
+                        throw new Error('reached the route')
+                    }
+                })
+                next()
+            })
+            routes.forEach(route => app.use(route))
+            app.use((err, req, res, next) => res.status(500).send(err.toString()))
+            await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve) })
+        })
+
+        beforeEach(function () {
+            reached = false
+        })
+
+        after(function (done) {
+            server.close(done)
+            server.closeAllConnections()
+        })
+
+        // fetch does not allow the Sec-Fetch-Site header to be relied on, so use http directly
+        function request (method, path, site) {
+            return new Promise((resolve, reject) => {
+                http.request({
+                    host: '127.0.0.1',
+                    port: server.address().port,
+                    method,
+                    path,
+                    agent: false,
+                    headers: { 'sec-fetch-site': site }
+                }, res => {
+                    res.resume()
+                    res.on('end', () => resolve(res.statusCode))
+                }).on('error', reject).end()
+            })
         }
-    }
 
-    function post (path, cookie, token) {
-        return fetch(baseUrl + path, {
-            method: 'POST',
-            headers: cookie ? { cookie } : {},
-            body: new URLSearchParams(token ? { _csrf: token } : {})
+        const modifying = routes.flatMap(app => app._router.stack.filter(layer => layer.route).flatMap(({ route }) =>
+            Object.keys(route.methods).filter(method => !['get', 'head'].includes(method))
+                .map(method => [method.toUpperCase(), route.path])
+        ))
+
+        it('finds the routes that modify something', function () {
+            modifying.length.should.be.above(20)
+            modifying.map(route => route.join(' ')).should.containDeep(['POST /flow', 'PUT /collection/:id', ...EXEMPT])
         })
-    }
 
-    const requests = {
-        '/flow': () => gists.create,
-        '/flow/abc/tags': () => gists.updateTags,
-        '/flow/abc/refresh': () => gists.refresh,
-        '/collection': () => collections.create,
-        '/collection/abc/add/node-red-dashboard': () => collections.addItem,
-        '/collection/abc/add/@scope/name': () => collections.addItem,
-        '/categories': () => categories.create
-    }
-    Object.entries(requests).forEach(([path, getStub]) => {
-        it(`POST ${path} requires a token`, async function () {
-            const { cookie, toolbarToken } = await getPage('/')
-
-            const rejected = await post(path, cookie)
-            rejected.status.should.equal(403)
-            sinon.assert.notCalled(getStub())
-
-            const accepted = await post(path, cookie, toolbarToken)
-            accepted.status.should.equal(200)
-            sinon.assert.calledOnce(getStub())
+        modifying.filter(route => !EXEMPT.includes(route.join(' '))).forEach(([method, route]) => {
+            it(`${method} ${route} rejects requests from other sites`, async function () {
+                const path = route.replace(/:\w+(\([^)]*\))?/g, 'abc')
+                should(await request(method, path, 'cross-site')).equal(403)
+                reached.should.be.false()
+                // Check the same request does get through from this site
+                should(await request(method, path, 'same-origin')).not.equal(403)
+                reached.should.be.true()
+            })
         })
-    })
 
-    ;['/', '/search', '/user/someone', '/categories/cat'].forEach(path => {
-        it(`${path} provides a token for adding to a collection`, async function () {
-            const { cookie, toolbarToken } = await getPage(path)
-            const response = await post('/collection/abc/add/node-red-dashboard', cookie, toolbarToken)
-            response.status.should.equal(200)
-        })
-    })
-
-    Object.entries({
-        '/add/flow': '/flow',
-        '/add/collection': '/collection',
-        '/add/category': '/categories'
-    }).forEach(([page, target]) => {
-        it(`${page} includes a token in the request it makes`, async function () {
-            const { cookie, formToken } = await getPage(page)
-            const response = await post(target, cookie, formToken)
-            response.status.should.equal(200)
+        it('POST /api/types can be used by other sites', async function () {
+            should(await request('POST', '/api/types', 'cross-site')).not.equal(403)
         })
     })
 })

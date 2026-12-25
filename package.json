@@ -3,7 +3,7 @@
     "version": "0.2.0",
     "scripts": {
         "test": "mocha test/**/*_spec.js --exit",
-        "lint": "eslint app.js default-settings.js config lib routes tasks test .github/scripts public/js/utils.js public/js/tags.js",
+        "lint": "eslint --max-warnings 0 app.js default-settings.js config lib routes tasks test .github/scripts public/js/utils.js public/js/tags.js",
         "start": "node app.js",
         "nodemon": "nodemon --ext js,html --inspect=0.0.0.0:5858 --ignore data/ ./app.js",
         "dev": "npm run nodemon",

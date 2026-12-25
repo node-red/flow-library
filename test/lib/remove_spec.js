@@ -70,13 +70,30 @@ describe('removing a module', function () {
         })
     })
 
-    it('deletes the files when an update causes it to be removed', async function () {
+    Object.entries({
+        'not found on npm': [404, {}],
+        'unpublished from npm': [200, { time: { unpublished: { versions: ['1.0.0'] } } }],
+        'no stable published version': [200, { time: {} }]
+    }).forEach(([reason, [status, body]]) => {
+        it(`an update removes a module with ${reason}`, async function () {
+            sandbox.stub(nodes, 'get').resolves({ _id: NAME, 'dist-tags': { latest: '1.0.0' } })
+            sandbox.stub(events, 'add').resolves()
+            sandbox.stub(global, 'fetch').callsFake(async () => new Response(JSON.stringify(body), { status }))
+            const results = await modules.refreshModule(NAME)
+            results[0].state.should.equal('rejected')
+            results[0].reason.message.should.equal(`${NAME}: ${reason}. It has been removed from the library.`)
+            sinon.assert.calledOnceWithExactly(nodes.remove, NAME)
+            fs.existsSync(path.join(NODE_DIR, NAME)).should.be.false()
+        })
+    })
+
+    it('an update does not remove a module if npm returns an error', async function () {
         sandbox.stub(nodes, 'get').resolves({ _id: NAME, 'dist-tags': { latest: '1.0.0' } })
-        sandbox.stub(events, 'add').resolves()
-        sandbox.stub(global, 'fetch').callsFake(async () => new Response('{}', { status: 404 }))
+        sandbox.stub(global, 'fetch').callsFake(async () => new Response('{}', { status: 503 }))
         const results = await modules.refreshModule(NAME)
-        results[0].state.should.equal('rejected')
-        fs.existsSync(path.join(NODE_DIR, NAME)).should.be.false()
+        results[0].reason.message.should.equal('request to npm failed: status 503')
+        sinon.assert.notCalled(nodes.remove)
+        fs.existsSync(tarball(NAME)).should.be.true()
     })
 
     it('DELETE /node deletes the files', async function () {

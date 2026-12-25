@@ -100,10 +100,8 @@ async function getNode (id, scope, collection, req, res) {
 
         for (const n in node.versions.latest['node-red'].nodes) {
             const def = node.versions.latest['node-red'].nodes[n]
-            // console.log(n);
             delete def.types.__errors__
             for (const t in def.types) {
-                // console.log("-",n);
                 def.types[t].name = t
                 if (def.types[t].icon) {
                     if (/^font-awesome\//.test(def.types[t].icon)) {
@@ -125,10 +123,8 @@ async function getNode (id, scope, collection, req, res) {
                 }
 
                 node.types.push(def.types[t])
-                // console.log(def.types[t]);
             }
         }
-        // console.log(node);
         node.readme = node.readme || ''
 
         const content = await appUtils.renderMarkdown(node.readme)

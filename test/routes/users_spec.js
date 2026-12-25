@@ -1,11 +1,9 @@
-/* eslint-disable n/no-unpublished-require */
 const { EventEmitter } = require('events')
 const https = require('https')
 const { PassThrough } = require('stream')
 
 const express = require('express')
-// eslint-disable-next-line no-unused-vars
-const should = require('should')
+require('should')
 const sinon = require('sinon')
 
 const users = require('../../lib/users')

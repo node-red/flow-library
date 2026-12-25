@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const http = require('http')
 
 const express = require('express')

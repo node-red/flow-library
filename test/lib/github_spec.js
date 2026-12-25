@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const { EventEmitter } = require('events')
 const https = require('https')
 const { PassThrough } = require('stream')

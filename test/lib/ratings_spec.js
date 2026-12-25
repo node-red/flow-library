@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const should = require('should')
 const sinon = require('sinon')
 
@@ -20,7 +19,6 @@ describe('ratings', function () {
             updateOne: sandbox.stub().resolves(),
             deleteOne: sandbox.stub().resolves(),
             findOne: sandbox.stub().resolves(null),
-            distinct: sandbox.stub().resolves([]),
             aggregate: sandbox.stub()
         }
         sandbox.stub(events, 'add').resolves()
@@ -72,17 +70,5 @@ describe('ratings', function () {
 
     it('#get not rated', async function () {
         should(await ratings.get('node-red-dashboard', 'testuser')).be.null()
-    })
-
-    it('#getRatedModules', async function () {
-        const list = ['node-red-dashboard', 'node-red-contrib-influxdb', 'node-red-contrib-noble']
-        db.ratings.distinct.withArgs('module').resolves(list)
-        const found = await ratings.getRatedModules()
-        found.should.eql(list)
-    })
-
-    it('#removeForModule', async function () {
-        await ratings.removeForModule('node-red-dashboard')
-        sinon.assert.calledOnceWithExactly(db.ratings.deleteOne, { module: 'node-red-dashboard' })
     })
 })

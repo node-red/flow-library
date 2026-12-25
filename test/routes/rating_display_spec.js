@@ -1,9 +1,7 @@
-/* eslint-disable n/no-unpublished-require */
 const cookieParser = require('cookie-parser')
 const express = require('express')
 const { JSDOM } = require('jsdom')
-// eslint-disable-next-line no-unused-vars
-const should = require('should')
+require('should')
 const sinon = require('sinon')
 
 const collections = require('../../lib/collections')

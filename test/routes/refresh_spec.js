@@ -1,10 +1,8 @@
-/* eslint-disable n/no-unpublished-require */
 const path = require('path')
 
 const express = require('express')
 const { JSDOM, VirtualConsole } = require('jsdom')
-// eslint-disable-next-line no-unused-vars
-const should = require('should')
+require('should')
 const sinon = require('sinon')
 
 const npmModules = require('../../lib/modules')

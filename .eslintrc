@@ -13,7 +13,16 @@
     "parserOptions": {
         "ecmaVersion": 2022
     },
-    // "ignorePatterns": ["frontend/dist/", "var/", "*.svg", "*.xml"],
+    "ignorePatterns": [
+        // Contains the settings of a local copy, so is not in git
+        "/settings.js",
+        // Libraries from elsewhere
+        "/public/jquery/",
+        "/public/js/*",
+        // Our own files
+        "!/public/js/tags.js",
+        "!/public/js/utils.js"
+    ],
     "plugins": ["promise", "no-only-tests"],
     "rules": {
         // Inbuilt

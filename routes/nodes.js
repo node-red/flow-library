@@ -78,24 +78,19 @@ async function getNode (id, scope, collection, req, res) {
         node.types = []
         node.collection = collection
 
-        if (req.cookies.rateID) {
-            if (node.rating && !Object.prototype.hasOwnProperty.call(node.rating, 'count')) {
-                delete node.rating
-            } else {
-                const userRating = await ratings.getUserRating(id, req.cookies.rateID)
-                if (userRating) {
-                    if (!node.rating) {
-                        node.rating = {}
-                    }
-                    node.rating.userRating = userRating.rating
-                }
-                if (node.rating && Object.prototype.hasOwnProperty.call(node.rating, 'score')) {
-                    node.rating.score = (node.rating.score || 0).toFixed(1)
-                }
-            }
+        // The rating is left empty once everyone has removed theirs
+        if (!node.rating?.count) {
+            delete node.rating
         } else {
-            if (node.rating) {
-                node.rating.score = (node.rating.score || 0).toFixed(1)
+            node.rating.score = (node.rating.score || 0).toFixed(1)
+        }
+        if (req.cookies.rateID) {
+            const userRating = await ratings.getUserRating(id, req.cookies.rateID)
+            if (userRating) {
+                if (!node.rating) {
+                    node.rating = {}
+                }
+                node.rating.userRating = userRating.rating
             }
         }
         let collectionSiblings

@@ -3,7 +3,7 @@
     "version": "0.2.0",
     "scripts": {
         "test": "mocha test/**/*_spec.js --exit",
-        "lint": "eslint --max-warnings 0 . .github",
+        "lint": "eslint --max-warnings 0 .",
         "start": "node app.js",
         "nodemon": "nodemon --ext js,html --inspect=0.0.0.0:5858 --ignore data/ ./app.js",
         "dev": "npm run nodemon",
@@ -33,13 +33,12 @@
         "validate-npm-package-name": "5.0.1"
     },
     "devDependencies": {
-        "eslint": "^8.48.0",
-        "eslint-config-standard": "^17.1.0",
-        "eslint-plugin-import": "^2.28.1",
-        "eslint-plugin-n": "^16.0.2",
-        "eslint-plugin-no-only-tests": "^3.1.0",
-        "eslint-plugin-promise": "^6.1.1",
+        "eslint": "^10.17.0",
+        "eslint-plugin-import-x": "^4.20.4",
+        "eslint-plugin-no-only-tests": "^3.4.0",
+        "globals": "^17.15.1",
         "mocha": "12.0.3",
+        "neostandard": "^0.14.2",
         "nodemon": "3.1.14",
         "should": "13.2.3",
         "sinon": "9.2.1",

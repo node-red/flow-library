@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const cookieParser = require('cookie-parser')
 const express = require('express')
 const should = require('should')

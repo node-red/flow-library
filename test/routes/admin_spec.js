@@ -1,7 +1,5 @@
-/* eslint-disable n/no-unpublished-require */
 const express = require('express')
-// eslint-disable-next-line no-unused-vars
-const should = require('should')
+require('should')
 const sinon = require('sinon')
 
 const db = require('../../lib/db')

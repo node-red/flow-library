@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const express = require('express')
 const should = require('should')
 const sinon = require('sinon')

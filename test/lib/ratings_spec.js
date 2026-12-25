@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const should = require('should')
 const sinon = require('sinon')
 

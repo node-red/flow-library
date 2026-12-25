@@ -1,4 +1,3 @@
-/* eslint-disable n/no-unpublished-require */
 const os = require('os')
 const path = require('path')
 

@@ -1,11 +1,9 @@
-/* eslint-disable n/no-unpublished-require */
 const os = require('os')
 const path = require('path')
 
 const express = require('express')
 const fs = require('fs-extra')
-// eslint-disable-next-line no-unused-vars
-const should = require('should')
+require('should')
 const sinon = require('sinon')
 
 const settings = require('../../config')

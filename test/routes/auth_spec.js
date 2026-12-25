@@ -1,8 +1,6 @@
-/* eslint-disable n/no-unpublished-require */
 const express = require('express')
 const { OAuth2 } = require('oauth')
-// eslint-disable-next-line no-unused-vars
-const should = require('should')
+require('should')
 const sinon = require('sinon')
 
 const github = require('../../lib/github')

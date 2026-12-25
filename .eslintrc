@@ -64,6 +64,10 @@
             "files": ["test/**"],
             "env": {
                 "mocha": true
+            },
+            "rules": {
+                // Tests can use devDependencies
+                "n/no-unpublished-require": "off"
             }
         },
         {

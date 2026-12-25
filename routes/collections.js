@@ -83,22 +83,21 @@ app.get('/collection/:id', appUtils.asyncHandler(async function (req, res) {
         context.collection = collection
         context.pageTitle = collection.name + ' (collection)'
 
+        // The rating is left empty once everyone has removed theirs
+        if (!collection.rating?.count) {
+            delete collection.rating
+        } else {
+            collection.rating.score = (collection.rating.score || 0).toFixed(1)
+        }
         if (req.session.user && req.cookies.rateID) {
-            if (collection.rating && !Object.prototype.hasOwnProperty.call(collection.rating, 'count')) {
-                delete collection.rating
-            } else {
-                console.log(req.session.user)
-                const userRating = await ratings.getUserRating(id, req.cookies.rateID)
-                console.log('userRating', userRating)
-                if (userRating) {
-                    if (!collection.rating) {
-                        collection.rating = {}
-                    }
-                    collection.rating.userRating = userRating.rating
+            console.log(req.session.user)
+            const userRating = await ratings.getUserRating(id, req.cookies.rateID)
+            console.log('userRating', userRating)
+            if (userRating) {
+                if (!collection.rating) {
+                    collection.rating = {}
                 }
-                if (collection.rating && Object.prototype.hasOwnProperty.call(collection.rating, 'score')) {
-                    collection.rating.score = (collection.rating.score || 0).toFixed(1)
-                }
+                collection.rating.userRating = userRating.rating
             }
         }
 

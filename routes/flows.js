@@ -128,20 +128,19 @@ async function getFlow (id, collection, req, res) {
         gist.refreshed_at_since = appUtils.formatDate(gist.refreshed_at)
         gist.pageTitle = gist.description + ' (flow)'
 
+        // The rating is left empty once everyone has removed theirs
+        if (!gist.rating?.count) {
+            delete gist.rating
+        } else {
+            gist.rating.score = (gist.rating.score || 0).toFixed(1)
+        }
         if (req.cookies.rateID) {
-            if (gist.rating && !Object.prototype.hasOwnProperty.call(gist.rating, 'count')) {
-                delete gist.rating
-            } else {
-                const userRating = await ratings.getUserRating(id, req.cookies.rateID)
-                if (userRating) {
-                    if (!gist.rating) {
-                        gist.rating = {}
-                    }
-                    gist.rating.userRating = userRating.rating
+            const userRating = await ratings.getUserRating(id, req.cookies.rateID)
+            if (userRating) {
+                if (!gist.rating) {
+                    gist.rating = {}
                 }
-                if (gist.rating && Object.prototype.hasOwnProperty.call(gist.rating, 'score')) {
-                    gist.rating.score = (gist.rating.score || 0).toFixed(1)
-                }
+                gist.rating.userRating = userRating.rating
             }
         }
         let collectionSiblings

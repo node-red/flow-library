@@ -38,6 +38,13 @@ describe('npm', function () {
             should(err.doNotRemove).be.undefined()
         })
 
+        it('allows a module to be removed if it has been unpublished', async function () {
+            // npm returns this with a status of 200
+            stubFetch(200, '{"name":"test","time":{"1.0.0":"2026-01-01T00:00:00.000Z","unpublished":{"time":"2026-01-02T00:00:00.000Z","versions":["1.0.0"]}}}')
+            const err = await npm.getModuleInfo('test').should.be.rejectedWith('test: unpublished from npm')
+            should(err.doNotRemove).be.undefined()
+        })
+
         it('does not allow a module to be removed for other errors', async function () {
             const fetch = stubFetch(503, '{}')
             await npm.getModuleInfo('test').should.be.rejectedWith({ statusCode: 503, doNotRemove: true })

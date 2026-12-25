@@ -4,7 +4,7 @@
         <p class="gistdescription">{{summary}}</p>
         <div class="gistbox-footer">
             <div class="gistbox-type">
-            {{gitOwners.0}}    {{#rating}}<i class="icon-star"></i><span class="gistbox-score">{{#toFixed}}{{score}}{{/toFixed}}</span>{{/rating}}
+            {{gitOwners.0}}    {{#rating.count}}<i class="icon-star"></i><span class="gistbox-score">{{#toFixed}}{{rating.score}}{{/toFixed}}</span>{{/rating.count}}
             </div>
             <div class="gistbox-owner">{{type}}</div>
         </div>

@@ -11,6 +11,7 @@ describe('search results', function () {
     let server
     let baseUrl
     let originalFlows
+    let things
 
     before(async function () {
         const app = express()
@@ -23,7 +24,8 @@ describe('search results', function () {
 
     beforeEach(function () {
         originalFlows = db.flows
-        const cursor = { toArray: async () => [{ _id: 'abc', type: 'node' }] }
+        things = [{ _id: 'abc', type: 'node' }]
+        const cursor = { toArray: async () => things }
         cursor.sort = cursor.skip = cursor.limit = () => cursor
         db.flows = { find: sandbox.stub().returns(cursor), countDocuments: async () => 1 }
     })
@@ -58,6 +60,21 @@ describe('search results', function () {
             const projection = await getProjection(path)
             projection.should.have.property('_id')
             projection.should.not.have.property('readme')
+        })
+    })
+
+    ;['node', 'flow', 'collection'].forEach(type => {
+        it(`shows the rating of a ${type} only if it has one`, async function () {
+            things = [
+                { _id: 'rated', name: 'rated', type, rating: { score: 13 / 3, count: 3 } },
+                // Left by removing the only rating
+                { _id: 'removed', name: 'removed', type, rating: {} },
+                { _id: 'unrated', name: 'unrated', type }
+            ]
+            const { html } = await (await fetch(baseUrl + '/things')).json()
+            html.should.containEql('/removed')
+            html.should.not.containEql('NaN')
+            html.match(/gistbox-score">[^<]*/g).should.eql(['gistbox-score">4.3'])
         })
     })
 })

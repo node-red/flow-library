@@ -5,7 +5,7 @@
         <div class="gistbox-type">
             {{#dist-tags.latest}} v{{.}} &nbsp;{{/dist-tags.latest}}
             {{#downloads}} <i class="icon-cloud-download"></i> {{week}} &nbsp;{{/downloads}}
-            {{#rating}}<i class="icon-star"></i><span class="gistbox-score">{{#toFixed}}{{score}}{{/toFixed}}</span>{{/rating}}
+            {{#rating.count}}<i class="icon-star"></i><span class="gistbox-score">{{#toFixed}}{{rating.score}}{{/toFixed}}</span>{{/rating.count}}
         </div>
         <div class="gistbox-owner">{{type}}</div>
     </div>

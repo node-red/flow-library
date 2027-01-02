@@ -2,7 +2,7 @@
     <div class="palette_node palette_node_{{category}}" style="background-color:{{color}};">
     {{#iconFA}}<div class="palette_icon"><i class="fa {{iconFA}}"></i></div>{{/iconFA}}
     {{#iconUrl}}<div class="palette_icon" style="background-image: url({{iconUrl}})"></div>{{/iconUrl}}
-    <div class="palette_label" {{#icon}}style="margin-left: 28px"{{/icon}}>{{name}}</div>
+    <div class="palette_label" style="{{#icon}}margin-left: 28px;{{/icon}}{{#labelColor}} color: {{labelColor}};{{/labelColor}}">{{name}}</div>
     {{#hasOutputs}}<div class="palette_port palette_port_output"></div>{{/hasOutputs}}
     {{#hasInputs}}<div class="palette_port palette_port_input"></div>{{/hasInputs}}
     </div>

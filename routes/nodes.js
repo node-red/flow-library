@@ -123,6 +123,10 @@ async function getNode (id, scope, collection, req, res) {
                 if (def.types[t].category === 'config') {
                     delete def.types[t].color
                 }
+                const labelColor = appUtils.labelColorForBackground(def.types[t].color)
+                if (labelColor) {
+                    def.types[t].labelColor = labelColor
+                }
 
                 node.types.push(def.types[t])
                 // console.log(def.types[t]);
